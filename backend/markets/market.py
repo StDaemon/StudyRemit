@@ -9,10 +9,11 @@ CN=dict(zip('美元 英镑 欧元 澳大利亚元 加拿大元 港币 新加坡�
 K='https://www.kylc.com/bank/rmbfx.html?ccy=usd'
 F='https://api.frankfurter.dev/v2/rates?'
 FEES={'中国银行':TARIFF,'中国农业银行':'https://www.abchina.com/cn/PersonalServices/Forex/','招商银行':'https://www.cmbchina.com/PersonalBank/GB/Page/standfee.htm','中国建设银行':'https://m1.ccb.com/chn/2016-08/22/article_2021122215120781239.shtml'}
+HTTP_TIMEOUT=30
 def get(url):
     ctx=ssl.create_default_context()
     if os.path.isfile('/etc/ssl/cert.pem'):ctx.load_verify_locations('/etc/ssl/cert.pem')
-    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'StudyRemit/5 educational rate monitor'}),timeout=30,context=ctx) as r:b=r.read(5000000)
+    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'StudyRemit/5 educational rate monitor'}),timeout=HTTP_TIMEOUT,context=ctx) as r:b=r.read(5000000)
     try:return b.decode()
     except UnicodeDecodeError:return b.decode('gb18030','replace')
 def plain(s):return re.sub(r'\s+','',html.unescape(re.sub('<[^>]*>','',s)))
@@ -95,7 +96,7 @@ def refresh(connect,name):
     except Exception as e:
         with closing(connect()) as db,db:
             db.execute("INSERT INTO feeds VALUES(?,?,0,'null',?) ON CONFLICT(name) DO UPDATE SET attempted=excluded.attempted,error=excluded.error",(name,now,'HTTP '+str(e.code)+' · provider access denied' if getattr(e,'code',0) in (401,403) else type(e).__name__+' · unavailable or source format changed'))
-def refresh_due(connect, now=None, force=False):
+def refresh_due(connect, now=None, force=False, limit=None):
     now = time.time() if now is None else now
     with closing(connect()) as db:
         previous = {r['name']:r for r in db.execute('SELECT name, attempted, error FROM feeds')}
@@ -106,6 +107,9 @@ def refresh_due(connect, now=None, force=False):
         if old and 'provider access denied' in old['error']: wait=max(interval,86400)
         if not old or now - old['attempted'] >= wait:
             due.append(name)
+    if limit is not None:
+        due.sort(key=lambda name: previous[name]["attempted"] if name in previous else 0)
+        due = due[:limit]
     with cf.ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda name:refresh(connect, name), due))
     with closing(connect()) as db, db:

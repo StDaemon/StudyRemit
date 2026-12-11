@@ -54,6 +54,32 @@ class StudyServer(ThreadingHTTPServer):
     request_queue_size = 64
 
 
+def dispatch_api(path, body, cookie_header):
+    try:
+        limit = 5_800_000 if path == "/api/upload" else 500_000
+        require(0 < len(body) <= limit)
+        data = json.loads(body)
+        require(isinstance(data, dict))
+        cookie = SimpleCookie(cookie_header).get("sr7")
+        token = cookie.value if cookie else ""
+        operation = path.removeprefix("/api/")
+        with closing(storage.connect()) as connection, connection:
+            if operation in enquiries.OPERATIONS:
+                result = enquiries.enquiry(connection, operation, data, token)
+                next_cookie = None
+            else:
+                result, next_cookie = workspace.api(connection, operation, data, token)
+        return 200, result, next_cookie
+    except ValueError as error:
+        if len(error.args) == 2:
+            return error.args[1], {"error": error.args[0]}, None
+        return 400, {"error": "Invalid input"}, None
+    except (KeyError, TypeError, AttributeError, OverflowError):
+        return 400, {"error": "Invalid input"}, None
+    except Exception:
+        return 500, {"error": "Database or server error"}, None
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, status, data, mime="application/json", cookie=None):
         body = data if isinstance(data, bytes) else json.dumps(data).encode()
@@ -95,39 +121,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, body, STATIC_ASSETS[filename])
 
     def do_POST(self):
+        scheme = "https://" if PUBLIC_HOST else "http://"
+        if not (
+            self.hostok()
+            and self.headers.get("Origin") == scheme + self.headers["Host"]
+            and self.headers.get("X-Study") == "1"
+        ):
+            return self.send(403, {"error": "Invalid origin"})
         try:
-            scheme = "https://" if PUBLIC_HOST else "http://"
-            require(
-                self.hostok()
-                and self.headers.get("Origin") == scheme + self.headers["Host"]
-                and self.headers.get("X-Study") == "1",
-                "Invalid origin",
-                403,
-            )
             size = int(self.headers.get("Content-Length", "0"))
-            limit = 5_800_000 if self.path == "/api/upload" else 500_000
-            require(0 < size <= limit)
-            data = json.loads(self.rfile.read(size))
-            require(isinstance(data, dict))
-            cookie = SimpleCookie(self.headers.get("Cookie", "")).get("sr7")
-            token = cookie.value if cookie else ""
-            operation = self.path.removeprefix("/api/")
-            with closing(storage.connect()) as connection, connection:
-                if operation in enquiries.OPERATIONS:
-                    result = enquiries.enquiry(connection, operation, data, token)
-                    next_cookie = None
-                else:
-                    result, next_cookie = workspace.api(connection, operation, data, token)
-            self.send(200, result, cookie=next_cookie)
-        except ValueError as error:
-            if len(error.args) == 2:
-                self.send(error.args[1], {"error": error.args[0]})
-            else:
-                self.send(400, {"error": "Invalid input"})
-        except (KeyError, TypeError, AttributeError, OverflowError):
-            self.send(400, {"error": "Invalid input"})
-        except Exception:
-            self.send(500, {"error": "Database or server error"})
+        except ValueError:
+            return self.send(400, {"error": "Invalid input"})
+        limit = 5_800_000 if self.path == "/api/upload" else 500_000
+        if not 0 < size <= limit:
+            return self.send(400, {"error": "Invalid input"})
+        status, result, cookie = dispatch_api(self.path, self.rfile.read(size), self.headers.get("Cookie", ""))
+        self.send(status, result, cookie=cookie)
 
 
 def main():

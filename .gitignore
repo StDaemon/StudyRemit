@@ -4,3 +4,6 @@ data/
 .env*
 __pycache__/
 .DS_Store
+/.netlify/
+/node_modules/
+/netlify/runtime/

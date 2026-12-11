@@ -1,5 +1,6 @@
 let user=null,register=false,ready=false,dirty=false,busy=false,timer,last='',viewId=0
 const auth=$('auth')
+if(location.protocol==='https:')$('authPolicy').hidden=false
 function notify(t){
  let e=$('notice')
  if(!e){

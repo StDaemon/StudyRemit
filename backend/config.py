@@ -6,7 +6,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_ROOT = PROJECT_ROOT / "frontend"
-PUBLIC_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").lower()
+PUBLIC_HOST = (os.environ.get("STUDY_PUBLIC_HOST") or os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")).lower()
 DEFAULT_DB = Path(os.environ.get("STUDY_DB", PROJECT_ROOT / "data" / "study.sqlite"))
 
 if PUBLIC_HOST and not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", PUBLIC_HOST):

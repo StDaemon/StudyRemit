@@ -54,6 +54,7 @@ STUDY_DB=data/acceptance.sqlite STUDY_PORT=8783 python3 -B -m backend.server
 ```sh
 python3 -B -m unittest discover -s tests/backend -v
 node --test "tests/frontend/*.test.js"
+STUDY_PYTHON=python3 node --test tests/netlify/backend.test.mjs
 ```
 
 [架构](docs/architecture.md) · [操作指南](docs/guide.txt) · [运行和备份](docs/operations.txt) · [验收记录](docs/qa.txt)
@@ -61,3 +62,5 @@ node --test "tests/frontend/*.test.js"
 ## 课堂部署
 
 Render 配置见 [render.yaml](render.yaml)。课堂演示实例中的账户和数据用于临时演示，请使用虚构资料。
+
+Netlify 配置见 [netlify.toml](netlify.toml)。构建时校验并打包 Linux 版 CPython，静态页面和 Python API 通过同一域名访问。线上工作区使用 Netlify Blobs 保存 SQLite，生产数据会随站点保留。函数使用 ETag 条件写入处理并发保存。每五分钟执行一次公开行情刷新。
