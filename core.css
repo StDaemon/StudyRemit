@@ -1,4 +1,40 @@
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:4px 18px}
-.formgrid input,.formgrid select{min-height:42px}article,section{overflow-wrap:anywhere}section button{margin:4px 2px}section a:not(.action){color:#5441c2;text-decoration:underline;text-underline-offset:3px}body.dark section a:not(.action){color:#bbb0ff}aside section{padding:12px;margin-top:16px}#preview:not(:empty){padding:20px;background:var(--bg);border-radius:12px}nav button{margin:1px 0;padding:9px}nav b{margin-bottom:8px}nav p{margin-top:12px}
-@media print{body[data-page=vault] main{display:none}}
-.notice{padding:12px 16px;margin-bottom:18px;border:1px solid var(--line);border-radius:15px;background:var(--paper);font-size:13px}.notice button{margin:3px;padding:7px 10px}
+/* Forms and adjacent working data */
+.formgrid,
+.controls61 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+  gap: 16px 24px;
+  margin-block: 16px 24px;
+}
+
+.formgrid > label,
+.controls61 > label,
+.grid61 > label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+:is(.formgrid, .controls61, .grid61) > label > :is(input, select, textarea) {
+  margin-block: 0;
+}
+
+#preview:not(:empty),
+#preview73:not(:empty) {
+  margin-block: 16px;
+}
+
+#preview:not(:empty) {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+@media print {
+  body[data-page="vault"] main {
+    display: none;
+  }
+}

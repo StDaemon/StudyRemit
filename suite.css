@@ -1,1 +1,155 @@
-nav button{padding:7px 10px;margin:1px 0}nav b{margin-bottom:6px}nav p{margin:9px 8px}nav{padding-top:20px}#curve{margin:16px 0}#curve svg{max-height:255px;background:linear-gradient(0deg,#7562eb12,transparent);border-radius:14px}details{padding:12px 0}summary{cursor:pointer}table button{white-space:nowrap}#marketStatus{color:#dcfff9;margin-top:12px}body[data-page=markets] td{font-size:14px}.tiles strong{overflow-wrap:anywhere}
+/* Rate history and decision reports */
+#curve {
+  margin-block: 24px;
+}
+
+#curve output {
+  display: inline-block;
+  margin-block-start: 8px;
+  font-weight: 500;
+}
+
+#marketStatus:not(:empty),
+.data-facts,
+.summary61 {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.scenario-slider {
+  max-inline-size: 680px;
+}
+
+.plot6,
+#analysis svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 680px;
+  block-size: auto;
+  margin-block: 16px 24px;
+  color: var(--muted);
+  fill: currentColor;
+  font-size: 14px;
+}
+
+.plot6 .plot-line,
+.plot6 polyline,
+#analysis svg line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.plot6 .plot-point,
+.plot6 circle,
+#analysis svg circle {
+  fill: var(--accent);
+}
+
+.plot6 circle:hover {
+  r: 6px;
+}
+
+#analysis svg path {
+  stroke: var(--line);
+  opacity: 1;
+}
+
+#analysis .plot-point.is-late {
+  fill: var(--paper);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 0 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.chart-legend i {
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+
+.summary61 {
+  margin-block: 16px 24px;
+}
+
+.grid61 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+  gap: 24px;
+  margin-block: 24px;
+}
+
+.grid61 article :is(h3, p) {
+  margin-block: 4px 8px;
+}
+
+.grid61 article > strong {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.bar7 {
+  padding-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar7 i {
+  display: block;
+  block-size: 8px;
+  margin-block-start: 8px;
+  border-radius: 8px;
+  background: var(--accent);
+}
+
+.bar7 .is-shortfall {
+  background: var(--muted);
+}
+
+#report7 h3 {
+  margin-block-start: 32px;
+}
+
+@media (max-width: 640px) {
+  .plot6 {
+    font-size: 16px;
+  }
+
+  #analysis svg {
+    font-size: 18px;
+  }
+}
+
+@media print {
+  body[data-page="insight7"] * {
+    visibility: hidden;
+  }
+
+  body[data-page="insight7"] #report7,
+  body[data-page="insight7"] #report7 * {
+    visibility: visible;
+    color: #181818 !important;
+    background: white !important;
+  }
+
+  #report7 {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 100%;
+  }
+
+  #report7 tr,
+  #report7 article {
+    break-inside: avoid;
+  }
+}

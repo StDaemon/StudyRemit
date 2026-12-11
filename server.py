@@ -7,6 +7,16 @@ from contextlib import closing
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.environ.get('STUDY_DB',ROOT/'data'/'study.sqlite'))
 PUBLIC_HOST=os.environ.get('RENDER_EXTERNAL_HOSTNAME','').lower()
+STATIC_ASSETS={
+    'index.html': 'text/html',
+    **dict.fromkeys(('studio.css','cloud.css','core.css','suite.css','desk.css','navigation.css'), 'text/css'),
+    **dict.fromkeys((
+        'engine.js','ui.js','studio.js','core.js','suite.js','navigation.js',
+        'desk.js','plus7.js','messages71.js','locale71.js','china72.js','cloud.js',
+    ), 'text/javascript'),
+    'assets/Geist-Variable.woff2': 'font/woff2',
+    'assets/mark.svg': 'image/svg+xml',
+}
 if PUBLIC_HOST and not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+',PUBLIC_HOST):
     raise ValueError('Invalid public hostname')
 if os.environ.get('RENDER') and not PUBLIC_HOST:
@@ -105,10 +115,15 @@ def api(c,op,d,token):
         return dict(users=rows(c,'SELECT name,admin,enabled,rev,(SELECT count(*) FROM tasks WHERE owner=name) AS total FROM users ORDER BY name'),audit=rows(c,'SELECT * FROM audit ORDER BY id DESC LIMIT 80'),integrity=c.execute('PRAGMA quick_check').fetchone()[0]),None
     import services
     return services.handle(c,op,d,n,u['admin']),None
+class StudyServer(ThreadingHTTPServer):
+    # The workspace loads its scripts, styles and font in parallel.
+    request_queue_size=64
+
 class Handler(BaseHTTPRequestHandler):
     def send(self,status,data,mime='application/json',cookie=None):
         body=data if isinstance(data,bytes) else json.dumps(data).encode()
-        self.send_response(status);self.send_header('Content-Type',mime+'; charset=utf-8')
+        if mime.startswith(('text/', 'application/json')):mime+='; charset=utf-8'
+        self.send_response(status);self.send_header('Content-Type',mime)
         self.send_header('Cache-Control','no-store');self.send_header('X-Frame-Options','DENY')
         self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer')
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
@@ -118,11 +133,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path=='/healthz':return self.send(200,{'ok':True})
         f=self.path.lstrip('/') or 'index.html'
-        if not self.hostok() or f not in 'index.html engine.js ui.js studio.js studio.css cloud.js cloud.css core.js core.css suite.js suite.css desk.js plus7.js messages71.js locale71.js china72.js desk.css'.split():return self.send(404,{})
+        if not self.hostok() or f not in STATIC_ASSETS:return self.send(404,{})
         body=(ROOT/f).read_bytes()
         if PUBLIC_HOST and f=='index.html':
-            body=body.replace(b'<form id="auth">',b'<form id="auth"><p>Class demo: create your own account and use fictional data. Demo accounts and files may reset.</p>')
-        self.send(200,body,{'html':'text/html','css':'text/css','js':'text/javascript'}[f.split('.')[-1]])
+            body=body.replace(b'id="authPolicy" hidden',b'id="authPolicy"')
+        self.send(200,body,STATIC_ASSETS[f])
     def do_POST(self):
         try:
             require(self.hostok() and self.headers.get('Origin')==('https://' if PUBLIC_HOST else 'http://')+self.headers['Host'] and self.headers.get('X-Study')=='1','Invalid origin',403)
@@ -168,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     os.umask(0o077);init()
     import market;market.start(connect)
-    http=ThreadingHTTPServer(('0.0.0.0' if PUBLIC_HOST else '127.0.0.1',int(os.environ.get('PORT') or os.environ.get('STUDY_PORT','8782'))),Handler)
+    http=StudyServer(('0.0.0.0' if PUBLIC_HOST else '127.0.0.1',int(os.environ.get('PORT') or os.environ.get('STUDY_PORT','8782'))),Handler)
     url='http://127.0.0.1:%d/'%http.server_port
     print('StudyRemit:',url,'  Stop with Ctrl+C',flush=True)
     if '--no-browser' not in sys.argv:webbrowser.open(url)

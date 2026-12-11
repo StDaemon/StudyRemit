@@ -14,4 +14,4 @@ assert.ok(run(5).every(r=>!r.fit))
 console.log('Decision checks passed')
 const demo={...a,q:{name:'Demo'},fees:10}
 const html=vm.runInNewContext(src.slice(src.indexOf('function rankRoutes6('))+';decision6([demo])',{demo,s:{due:'2026-12-19'},snapshot:{v:demo},currency:()=> 'USD',money:String,moneyRate6:String,esc:String})
-for(const term of ['Demo','SELECTED','Arrival cushion','Expected credit','720'])assert.ok(html.includes(term))
+for(const term of ['Demo','Selected','Days before deadline','Expected credit','720'])assert.ok(html.includes(term))
