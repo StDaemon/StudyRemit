@@ -62,7 +62,7 @@ async function pull5(force=false){
  pulling=true
  try{
   let next=await request(force?'refresh':'markets'),alertsChanged=JSON.stringify(next.alerts)!==JSON.stringify(marketData.alerts),changed=JSON.stringify(next.feeds)!==JSON.stringify(marketData.feeds)
-  try{feeAlerts7(next.feeds)}catch{};marketData=next;marketReady=true;updateBell6();updateOverviewMarket6();if(page==='alerts')refreshStudio();if(page==='portals'&&changed&&$('banks72')&&!$('quote72')?.textContent)updateChina72()
+  try{feeAlerts7(next.feeds)}catch{};marketData=next;marketReady=true;updateAlertCount();updateOverviewMarket6();if(page==='alerts')refreshStudio();if(page==='portals'&&changed&&$('banks72')&&!$('quote72')?.textContent)updateChina72()
   let watches=book.list.flatMap(t=>t.data.watches||[])
   for(let a of next.alerts){let w=watches.find(x=>x.id===a.watch),key=a.watch+a.stamp;if(!w||a.opened||alertSeen.has(key)||sessionStorage.getItem('seen:'+key))continue
    alertSeen.add(key);sessionStorage.setItem('seen:'+key,'1');let msg=w.bank+' · '+w.c+' target reached at '+a.rate+' ('+a.stamp+')';notify(msg)

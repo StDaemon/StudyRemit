@@ -27,11 +27,10 @@ const groups6=[
 pages.insight7='FX purchase report'
 const settingsDestinations=[
  ['security7','Account security','M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3'],
- ['alerts','Alerts','M4 17h16l-2-4V9a6 6 0 1 0-12 0v4zM10 20q2 3 4 0'],
  ['links','Backup and export','M4 13v7h16v-7m-8 3V4m-4 4 4-4 4 4'],
  ['admin','Administration','M12 3l8 3v6q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6']
 ]
-const titles6=Object.fromEntries([...groups6.flatMap(group=>group[1]),...settingsDestinations,['settings','Settings']])
+const titles6=Object.fromEntries([...groups6.flatMap(group=>group[1]),...settingsDestinations,['settings','Settings'],['alerts','Alerts']])
 const accountPages=new Set(['settings','security7','admin'])
 let schools6=[],edit6=0,schoolsLoaded6=false
 try{document.body.classList.toggle('dark',localStorage.getItem('theme6')==='dark')}catch{}
@@ -50,7 +49,7 @@ function chrome6(){
    <button type="button" class="primary" onclick="addTask()">${navigationIcon('M12 5v14M5 12h14')}<span>New payment</span></button>
   </div>` : ''}
  </div>`
- updateBell6()
+ updateAlertCount()
 }
 function addTask(){
  const dialog=$('modal6')
@@ -86,15 +85,24 @@ function lockSession6(){
 }
 async function heartbeat6(){
  if(!ready)return
- try{let r=await request('pulse');if(r.rev!==user.rev&&!busy)statusText('Another tab saved changes. Reload before editing.',true)}
- catch(e){if(ready)statusText('Connection interrupted. Check server.',true)}
+ try{
+  const r=await request('pulse')
+  if(!busy&&r.rev!==user.rev)showSyncIssue('Another tab saved changes. Reload before editing.')
+  else if(!busy&&!dirty)showSyncIssue()
+ }
+ catch(e){if(ready)showSyncIssue('Connection interrupted. Check server.')}
  if(ready)setTimeout(heartbeat6,30000)
 }
 function activeAlerts6(){
  let watches=book.list.flatMap((t,i)=>(t.data.watches||[]).map(w=>({...w,i})))
  return marketData.alerts.map(a=>({...a,w:watches.find(w=>w.id===a.watch)})).filter(a=>a.w)
 }
-function updateBell6(){let n=activeAlerts6().filter(a=>!a.opened).length;$('bell6').textContent=n?'Alerts · '+n:'Alerts'}
+function updateAlertCount(){
+ const count=activeAlerts6().filter(alert=>!alert.opened).length
+ const badge=$('account-alert-count')
+ badge.textContent=count?'· '+count:''
+ badge.hidden=count===0
+}
 async function readAlert6(i){try{let a=activeAlerts6()[i];await request('readAlert',{watch:a.watch,stamp:a.stamp});await pull5();refreshStudio()}catch(e){notify(e.message)}}
 function alertsPage6(){
  let a=activeAlerts6(),items=book.list.flatMap((t,i)=>(t.data.watches||[]).map(w=>[esc(t.name),esc(w.bank),esc(w.c),esc(w.side+' or equal to '+w.target),button5('Manage','loadTask('+i+');go("markets")',true)]))

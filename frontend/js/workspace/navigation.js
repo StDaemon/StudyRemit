@@ -42,6 +42,10 @@ const workspaceNavigation = (() => {
      ${navigationIcon('M3 5h10M8 3v2m3 0c0 5-3 9-7 11m1-7c1 2 3 4 6 6m2 5 4-10 4 10m-7-3h6')}
      <span>Language</span><span data-language-label data-verbatim></span>
     </button></li>
+    <li><button type="button" data-destination="alerts">
+     ${navigationIcon('M4 17h16l-2-4V9a6 6 0 1 0-12 0v4zM10 20q2 3 4 0')}
+     <span>Alerts</span><span id="account-alert-count" hidden></span>
+    </button></li>
     <li><button type="button" data-destination="settings">
      ${navigationIcon(settingsIcon)}<span>Settings</span>
     </button></li>
@@ -52,10 +56,20 @@ const workspaceNavigation = (() => {
   </div>`
  rail.querySelector('.rail-heading').prepend(document.querySelector('#gate .brand').cloneNode(true))
  const list = rail.querySelector('.rail-list')
+ const account = rail.querySelector('.rail-account')
+ const accountTrigger = $('account-menu')
+ const accountOptions = $('rail-account-options')
+ let accountHovered = false
+ let accountHoverOpened = false
+ let accountCloseTimer
 
  function setExpanded(button, expanded) {
   button.setAttribute('aria-expanded', String(expanded))
   $(button.getAttribute('aria-controls')).hidden = !expanded
+  if (button === accountTrigger && !expanded) {
+   accountHoverOpened = false
+   clearTimeout(accountCloseTimer)
+  }
  }
 
  function toggleGroup(button, expand) {
@@ -69,12 +83,46 @@ const workspaceNavigation = (() => {
  }
 
  function drawer(open, returnFocus = false) {
+  const wasOpen = document.body.classList.contains('menuOpen')
   document.body.classList.toggle('menuOpen', open)
   toggle.setAttribute('aria-expanded', String(open))
   for (const region of workspace) region.inert = open
   if (open) rail.querySelector('.rail-close').focus()
-  else if (returnFocus) toggle.focus()
+  else {
+   if (wasOpen) {
+    accountHovered = false
+    setExpanded(accountTrigger, false)
+   }
+   if (returnFocus) toggle.focus()
+  }
  }
+
+ function closeAfterHover() {
+  clearTimeout(accountCloseTimer)
+  if (!accountHovered && accountHoverOpened) {
+   accountCloseTimer = setTimeout(() => {
+    if (!accountHovered && !accountOptions.contains(document.activeElement)) setExpanded(accountTrigger, false)
+   }, 180)
+  }
+ }
+
+ account.addEventListener('pointerenter', event => {
+  if (event.pointerType !== 'mouse') return
+  accountHovered = true
+  clearTimeout(accountCloseTimer)
+  if (accountOptions.hidden) {
+   accountHoverOpened = true
+   setExpanded(accountTrigger, true)
+  }
+ })
+ account.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'mouse') return
+  accountHovered = false
+  closeAfterHover()
+ })
+ account.addEventListener('focusout', event => {
+  if (!account.contains(event.relatedTarget)) closeAfterHover()
+ })
 
  toggle.addEventListener('click', () => drawer(true))
  document.addEventListener('pointerdown', event => {
@@ -88,7 +136,10 @@ const workspaceNavigation = (() => {
   const button = event.target.closest('button')
   if (!button) return
   if (button.classList.contains('rail-close')) drawer(false, true)
-  else if (button.classList.contains('rail-trigger')) toggleGroup(button)
+  else if (button.classList.contains('rail-trigger')) {
+   const alreadyShownByHover = button === accountTrigger && accountHovered && accountHoverOpened
+   if (!alreadyShownByHover || event.detail === 0 || event.pointerType === 'touch') toggleGroup(button)
+  }
   else if (button.dataset.destination) {
    drawer(false)
    navigateWorkspace(button.dataset.destination)

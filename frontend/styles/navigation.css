@@ -109,8 +109,18 @@
   padding: 4px 0 8px 16px;
 }
 
+#rail .rail-account {
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+}
+
+#rail .rail-account .rail-trigger[aria-expanded="true"] > .nav-icon:last-child {
+  transform: rotate(-90deg);
+}
+
 #rail .rail-account .rail-children {
-  max-block-size: min(212px, 40dvh);
+  max-block-size: min(256px, 48dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

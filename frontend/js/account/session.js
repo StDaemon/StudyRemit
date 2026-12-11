@@ -32,18 +32,18 @@ $('switchAuth').onclick=()=>{
 }
 auth.onsubmit=async e=>{e.preventDefault();$('submitAuth').disabled=true
  try{await request(register?'register':'login',{name:$('username').value,password:$('password').value});$('password').value='';dirty=false;busy=false;location.reload()}catch(e){$('authError').textContent=e.message;$('submitAuth').disabled=false}}
-function statusText(t,bad=false){$('sync').textContent=t;$('sync').className=bad?'bad':''}
+function showSyncIssue(message=''){$('sync').textContent=message}
 window.syncPortfolio=()=>{
  if(!ready)return
  book.list[book.id].data=clone(s)
  dirty=JSON.stringify(book)!==last
- if(!dirty&&!busy)statusText('Saved');if(dirty){statusText('Saving…');clearTimeout(timer);timer=setTimeout(flush,350)}
+ if(dirty){clearTimeout(timer);timer=setTimeout(flush,350)}
 }
 async function flush(){
  if(!ready||busy||!dirty)return
  busy=true;let payload=JSON.stringify(book)
- try{let r=await request('save',{book:JSON.parse(payload),rev:user.rev});user.rev=r.rev;last=payload;dirty=JSON.stringify(book)!==last;statusText(dirty?'Saving…':'Saved');if(dirty)setTimeout(flush,10)}
- catch(e){dirty=true;statusText('Save failed. '+e.message,true)}
+ try{let r=await request('save',{book:JSON.parse(payload),rev:user.rev});user.rev=r.rev;last=payload;dirty=JSON.stringify(book)!==last;showSyncIssue();if(dirty)setTimeout(flush,10)}
+ catch(e){dirty=true;showSyncIssue('Save failed. '+e.message)}
  finally{busy=false}
 }
 window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}})
