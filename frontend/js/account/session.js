@@ -33,6 +33,8 @@ $('switchAuth').onclick=()=>{
 }
 auth.onsubmit=async e=>{e.preventDefault();$('submitAuth').disabled=true
  try{await request(register?'register':'login',{name:$('username').value,password:$('password').value});$('password').value='';dirty=false;busy=false;location.reload()}catch(e){$('authError').textContent=e.message;$('submitAuth').disabled=false}}
+$('submitAuth').disabled=false
+$('switchAuth').disabled=false
 function showSyncIssue(message=''){$('sync').textContent=message}
 window.syncPortfolio=()=>{
  if(!ready)return
