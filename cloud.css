@@ -1,8 +1,251 @@
-body.locked{padding:0;max-width:none}body.locked>:not(#gate){display:none!important}body:not(.locked) #gate{display:none}
-#gate{min-height:100vh;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;background:var(--paper)}
-.intro{align-self:stretch;color:white;padding:12vh 7vw;background:radial-gradient(ellipse at 15% 105%,#0f998e,transparent 46%),repeating-radial-gradient(ellipse at 120% 90%,transparent 0 19px,#a6b7ff26 20px,transparent 21px),linear-gradient(135deg,#111536,#5235ac)}
-.intro h1{font-size:clamp(42px,6vw,92px);line-height:1.04;letter-spacing:-.05em;margin:16vh 0 24px}.ticket{margin-top:45px;padding:22px;border-radius:22px;border:1px solid #ffffff52;background:#ffffff14;line-height:2.2;backdrop-filter:blur(15px)}
-#auth{width:min(400px,82%);margin:auto;padding:42px 0}#auth input{padding:14px;font-size:16px}#authError,#sync.bad{color:#cf5937}
-header{gap:8px}#identity{margin-right:auto}#sync{letter-spacing:0}nav b{margin-bottom:18px}nav button{padding:10px;margin:3px 0}
-textarea{color:var(--ink);background:var(--bg)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.pill{display:inline-block;padding:4px 12px;border-radius:20px;background:#d5f7e9;color:#145847;font-size:12px}a.action{display:inline-block;text-decoration:none;color:white;background:#5842cc;padding:10px 16px;border-radius:10px;margin:5px 0}#rail{z-index:2}#notice{position:fixed;bottom:22px;right:22px;max-width:360px;background:#182140;color:white;padding:14px;border-radius:12px;z-index:5}
-@media(max-width:750px){#gate{display:block}.intro{padding:30px}.intro h1{margin:30px 0}.ticket{display:none}}
+body.locked > :not(#gate) {
+  display: none !important;
+}
+
+body:not(.locked) #gate {
+  display: none;
+}
+
+#gate {
+  min-block-size: 100svh;
+  padding-inline: var(--gutter);
+}
+
+.gate-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-inline-size: var(--workspace-width);
+  margin-inline: auto;
+  padding-block: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.brand-icon,
+.summary-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  inline-size: 24px;
+  block-size: 24px;
+  color: var(--accent-ink);
+}
+
+.brand-icon svg,
+.summary-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#auth {
+  inline-size: min(100%, 384px);
+  margin-inline: auto;
+  padding-block: 112px 64px;
+}
+
+#auth h1 {
+  margin-block-end: 32px;
+}
+
+#auth label + label {
+  margin-block-start: 20px;
+}
+
+#auth input {
+  min-block-size: 48px;
+  margin-block-end: 0;
+  padding-inline: 16px;
+}
+
+#auth > button {
+  inline-size: 100%;
+  min-block-size: 44px;
+}
+
+#submitAuth {
+  margin-block-start: 24px;
+}
+
+#switchAuth {
+  margin-block-start: 8px;
+}
+
+#authError,
+#passwordHelp,
+#authPolicy {
+  margin-block: 12px 0;
+  font-size: 14px;
+}
+
+#authError:empty {
+  display: none;
+}
+
+#authError {
+  font-weight: 600;
+}
+
+#passwordHelp,
+#authPolicy {
+  color: var(--muted);
+}
+
+.workspace-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-block-size: 72px;
+  padding-block: 12px;
+}
+
+#sync {
+  margin-inline-end: auto;
+}
+
+#sync:empty {
+  display: none;
+}
+
+#bell6 {
+  color: var(--ink);
+}
+
+#fx:not(:empty) {
+  margin-block-start: 16px;
+}
+
+#fx > small {
+  display: block;
+}
+
+.header-actions {
+  position: relative;
+}
+
+.header-actions summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 40px;
+  padding: 4px 8px 4px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+}
+
+.header-actions summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-actions summary:hover,
+.header-actions[open] summary {
+  background: var(--surface);
+}
+
+#identity {
+  max-inline-size: 144px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-actions {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 8px) 0 auto auto;
+  inline-size: max-content;
+  min-inline-size: 176px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.account-actions button {
+  justify-content: flex-start;
+  inline-size: 100%;
+  background: transparent;
+}
+
+.account-actions button:hover {
+  background: var(--surface);
+}
+
+#notice {
+  position: fixed;
+  z-index: 5;
+  inset: auto 24px 24px auto;
+  max-inline-size: min(384px, calc(100vw - 48px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+}
+
+dialog {
+  inline-size: min(560px, calc(100% - 40px));
+  max-block-size: calc(100% - 40px);
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 38%);
+}
+
+@media (max-width: 600px) {
+  .gate-header {
+    padding-block: 16px;
+  }
+
+  #auth {
+    padding-block-start: 80px;
+  }
+
+  .workspace-header {
+    min-block-size: 64px;
+    gap: 4px;
+  }
+
+  .workspace-header .text-button {
+    min-block-size: 44px;
+    padding-inline: 8px;
+  }
+
+  .header-actions summary {
+    min-block-size: 44px;
+    padding-inline: 8px 4px;
+  }
+
+  #identity {
+    max-inline-size: 72px;
+  }
+
+  dialog {
+    padding: 24px;
+  }
+}

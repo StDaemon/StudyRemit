@@ -1,6 +1,5 @@
 const pages={home:'◫　Overview',compare:'⇄　Compare routes',lab:'⌁　Scenario lab',calendar:'▦　Calendar',folder:'▤　Recipient & tasks',portfolio:'◈　All payments'}
 let page='home',month='',shock=0,book={id:0,list:[{name:'Spring tuition',data:s}]}
-const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const clone=x=>JSON.parse(JSON.stringify(x))
 const panel=document.createElement('div');$('result').before(panel)
 function loadTask(i){
@@ -16,30 +15,88 @@ function addLegacyTask(){
 }
 function removeTask(i){if(book.list.length<2||!confirm('Delete this saved task?'))return;book.list.splice(i,1);loadTask(i<book.id?book.id-1:Math.min(book.id,book.list.length-1))}
 function go(k){document.body.classList.remove('menuOpen');page=k;month='';if(s.advanced&&!s.examples)render();else refreshStudio();window.scrollTo(0,0)}
-const tile=(a,b,c)=>'<section><small>'+a+'</small><strong>'+b+'</strong><small>'+c+'</small></section>'
+const tile=(label,value,detail='')=>`<section><small>${label}</small><strong>${value}</strong>${detail?`<small>${detail}</small>`:''}</section>`
 const track=n=>'<div class="track"><div class="fill" style="width:'+n+'%"></div></div>'
 const milestone=(a,b)=>'<div class="event"><b>'+a+'</b><br>'+b+'</div>'
 function home({v,ok,p,best}){
  let done=s.checks.filter(Boolean).length*20,last=v.rows.at(-1),delta=v.cost-best.cost
- return '<section class="hero"><div class="tag">SELECTED PLAN　 /　 '+v.q.name.toUpperCase()+'</div><h1>¥'+money(v.cost)+'</h1>Estimated spending to deliver '+currency()+' '+money(v.net)+'<br><button onclick="go(\'compare\')">Edit payment　→</button></section><div class="tiles">'+tile('First transfer',v.start,v.rows.length+' transfers planned')+tile('Final credit',last.credit,'Due '+p.due)+tile('Effective CNY / '+currency()+'',(v.cost/v.net).toFixed(4),'Includes ¥'+money(v.fees)+' added charges')+'</div><div class="pair"><section><h2>Route comparison</h2><p class="muted">'+(p.budget?'Net '+currency()+' · higher is better':'Total CNY · lower is better')+' · eligible routes only</p>'+ok.map(x=>'<div class="line"><b>'+x.q.name+'</b>'+money(p.budget?x.net:x.cost)+'</div>'+track(100*(p.budget?x.net:x.cost)/Math.max(...ok.map(y=>p.budget?y.net:y.cost)))).join('')+milestone('First ranked option · '+best.q.name,p.budget?'Delivery gap vs first · '+currency()+' '+money(best.net-v.net):'Cost vs first · ¥'+money(delta))+'<button onclick="go(\'lab\')">Stress-test rates ↗</button></section><section><h2>Payment readiness</h2><div class="ring" style="background:conic-gradient(#7664ef '+done+'%,var(--line) 0)"><b>'+done+'%</b></div><p>'+s.checks.filter(Boolean).length+' of 5 manual checks complete</p><button onclick="go(\'folder\')">Open checklist →</button></section></div><section><div class="line"><h2>Upcoming milestones</h2><button onclick="go(\'calendar\')">View calendar</button></div>'+milestone(shift(v.start,-1,p.h),'Prepare documents and verify instructions')+milestone(v.start,'Begin transfers · confirm a fresh quote')+milestone(last.credit,'Check recipient posting independently')+'</section>'
+ const planned=tile('First transfer',v.start,v.rows.length+' transfers planned')
+   +tile('Final credit',last.credit,'Due '+p.due)
+   +tile('Effective CNY / '+currency(),(v.cost/v.net).toFixed(4),'Includes ¥'+money(v.fees)+' added charges')
+ const max=Math.max(...ok.map(route=>p.budget?route.net:route.cost))
+ const routes=ok.map(route=>{
+   const amount=p.budget?route.net:route.cost
+   return '<div class="line"><b>'+esc(route.q.name)+'</b>'+money(amount)+'</div>'+track(100*amount/max)
+ }).join('')
+ const difference=p.budget?'Delivery gap vs first · '+currency()+' '+money(best.net-v.net):'Cost vs first · ¥'+money(delta)
+ return `<section class="hero"><h2>Estimated spending</h2><strong class="key-figure">¥${money(v.cost)}</strong>
+   <p class="data-facts">${currency()} ${money(v.net)} · ${esc(v.q.name)}</p>
+   <button class="primary" onclick="go('compare')">Edit payment</button></section>
+   <div class="tiles">${planned}</div><div class="pair">
+   <section><h2>Route comparison</h2>${routes}${milestone('First ranked option · '+esc(best.q.name),difference)}
+   <button onclick="go('lab')">Exchange rate sensitivity</button></section>
+   <section><h2>Payment readiness</h2><div class="progress6"><strong>${done}%</strong></div>${track(done)}
+   <button onclick="go('folder')">Open checklist</button></section></div>
+   <section><div class="line"><h2>Upcoming milestones</h2><button onclick="go('calendar')">View calendar</button></div>
+   ${milestone(shift(v.start,-1,p.h),'Prepare documents')}${milestone(v.start,'Begin transfers')}
+   ${milestone(last.credit,'Verify school credit')}</section>`
 }
 function lab({p,v}){
  let calc=n=>solve({...p,accept:true},{...v.q,r:Math.round(v.q.r*(1+n/100))})
  let y=calc(shock),metric=x=>p.budget?x.net:x.cost,unit=p.budget?''+currency()+' ':'¥',points=Array.from({length:21},(_,i)=>calc(i-10)),vals=points.filter(x=>x.rows).map(metric)
  let lo=Math.min(...vals),hi=Math.max(...vals),Y=x=>170-135*(metric(x)-lo)/(hi-lo||1)
- return '<section><h2>Exchange rate sensitivity</h2><p>'+v.q.name+' · hypothetical changes to the selected rate. Fees and limits stay fixed. This is not a forecast.</p><label>Rate change　<b>'+shock+'%</b><input type="range" min="-10" max="10" value="'+shock+'" oninput="shock=+this.value;updateLab()"></label><div id="analysis">'+analysis()+'</div></section>'
- function analysis(){return (y.rows?'<div class="tiles">'+tile('Scenario rate',(y.q.r/10000).toFixed(4),'CNY / '+currency()+'')+tile(p.budget?'Delivery':'Spending',unit+money(metric(y)),'Change '+unit+money(metric(y)-metric(v)))+tile('Transfers',y.rows.length,y.late?'Misses deadline':'Starts '+y.start)+'</div>':esc(y.reason))+'<svg viewBox="0 0 540 215" role="img" aria-label="Modeled amount across rate changes"><g fill="currentColor" font-size="12"><text x="10" y="18">'+unit+money(hi)+'</text><text x="10" y="188">'+unit+money(lo)+'</text><text x="30" y="209">−10%</text><text x="262" y="209">0%</text><text x="480" y="209">+10%</text></g>'+[35,80,125,170].map(y=>'<path d="M40 '+y+' H500" stroke="#97a1bb" opacity=".3"/>').join('')+points.map((x,i)=>!x.rows?'':(i&&points[i-1].rows?'<line x1="'+(17+i*23)+'" y1="'+Y(points[i-1])+'" x2="'+(40+i*23)+'" y2="'+Y(x)+'" stroke="#7866ef" stroke-width="3"/>':'')+'<circle cx="'+(40+i*23)+'" cy="'+Y(x)+'" r="'+(i===shock+10?7:3)+'" fill="'+(x.late?'#e98a35':i===shock+10?'#12b69a':'#7866ef')+'"><title>'+(i-10)+'% · '+money(metric(x))+'</title></circle>').join('')+'</svg><small>Orange points miss the deadline. Hover a point for its value.</small><h2>Daily limit stress test</h2><div class="scroll"><table><tr><th>Daily '+currency()+'</th><th>Transfers</th><th>Start by</th><th>Outcome</th></tr>'+[.5,.75,1,1.25,1.5,2].map(f=>{let daily=Math.round(p.daily*f),x=solve({...p,daily,accept:true},y.q);return '<tr><td>'+money(daily)+'</td><td>'+(x.rows?.length||'—')+'</td><td>'+(x.start||'—')+'</td><td>'+(x.reason||(x.late?'Too late':'On time'))+'</td></tr>'}).join('')+'</table></div><small>Illustrative limits at the scenario rate. Verify actual permissions with the bank.</small>'}
+ const grid=[35,80,125,170].map(row=>`<path d="M40 ${row} H500" fill="none"/>`).join('')
+ const marks=points.map((route,i)=>{
+   if(!route.rows)return ''
+   const x=40+i*23,y=Y(route),previous=points[i-1]
+   const line=previous?.rows?`<line class="plot-line" x1="${x-23}" y1="${Y(previous)}" x2="${x}" y2="${y}"/>`:''
+   return `${line}<circle class="plot-point${route.late?' is-late':''}" cx="${x}" cy="${y}" r="${i===shock+10?7:3}">
+     <title>${i-10}% · ${unit}${money(metric(route))}</title></circle>`
+ }).join('')
+ const totals=y.rows?'<div class="tiles">'+tile('Scenario rate',(y.q.r/10000).toFixed(4),'CNY / '+currency())
+   +tile(p.budget?'Net credit':'Spending',unit+money(metric(y)),'Change '+unit+money(metric(y)-metric(v)))
+   +tile('Transfers',y.rows.length,y.late?'Misses deadline':'Start by '+y.start)+'</div>':esc(y.reason)
+ const outcomes=[.5,.75,1,1.25,1.5,2].map(factor=>{
+   const daily=Math.round(p.daily*factor),route=solve({...p,daily,accept:true},y.q)
+   return [money(daily),route.rows?.length||'—',route.start||'—',esc(route.reason||(route.late?'Too late':'On time'))]
+ })
+ const legend=points.some(route=>route.rows&&route.late)?'<p class="chart-legend"><i aria-hidden="true"></i>Misses deadline</p>':''
+ return `<section><h2>Exchange rate sensitivity</h2><p class="data-facts">${esc(v.q.name)}</p>
+   <label class="scenario-slider">Rate change <span id="shockValue" aria-hidden="true">${shock}%</span>
+   <input type="range" min="-10" max="10" value="${shock}" aria-valuetext="${shock}%" oninput="shock=+this.value;updateLab(this)"></label>
+   <div id="analysis">${totals}<svg viewBox="0 0 540 215" role="img" aria-label="Estimated amount by exchange rate">
+   <text x="10" y="18">${unit}${money(hi)}</text><text x="10" y="188">${unit}${money(lo)}</text>
+   <text x="30" y="209">−10%</text><text x="262" y="209">0%</text><text x="480" y="209">+10%</text>
+   ${grid}${marks}</svg>${legend}<h2>Daily transfer limits</h2>
+   ${table5(['Daily '+currency(),'Transfers','Start by','Outcome'],outcomes)}</div></section>`
 }
-function updateLab(){let tmp=document.createElement('div');tmp.innerHTML=lab(snapshot);$('analysis').innerHTML=tmp.querySelector('#analysis').innerHTML}
-function moveMonth(n){let d=new Date(month+'-01T00:00Z');d.setUTCMonth(d.getUTCMonth()+n);month=iso(d).slice(0,7);refreshStudio()}
+function updateLab(slider){
+ const updated=document.createElement('div')
+ updated.innerHTML=lab(snapshot)
+ $('shockValue').textContent=shock+'%'
+ slider.setAttribute('aria-valuetext',shock+'%')
+ $('analysis').innerHTML=updated.querySelector('#analysis').innerHTML
+}
+function moveMonth(n){
+ const date=new Date(month+'-01T00:00Z')
+ date.setUTCMonth(date.getUTCMonth()+n)
+ month=iso(date).slice(0,7)
+ refreshStudio()
+ $(n<0?'previousMonth':'nextMonth')?.focus()
+}
 function calendar({p,v}){
  month=month||v.start.slice(0,7)
  let events={},add=(d,t,c='')=>(events[d]??=[]).push('<span class="'+c+'">'+t+'</span>')
- add(p.due,'Deadline','due');add(shift(v.start,-1,p.h),'Prepare');p.h.forEach(d=>add(d,'Closed','due'))
+ add(p.due,'Due','due');add(shift(v.start,-1,p.h),'Prepare');p.h.forEach(d=>add(d,'Closed','due'))
  v.rows.forEach((a,i)=>{add(a.date,'Send '+(i+1));add(a.credit,'Credit '+(i+1),'credit')})
  let d=new Date(month+'-01T00:00Z'),cells='<div></div>'.repeat((d.getUTCDay()+6)%7)
  while(iso(d).startsWith(month)){cells+='<div class="day">'+d.getUTCDate()+(events[iso(d)]||[]).join('')+'</div>';d.setUTCDate(d.getUTCDate()+1)}
- return '<section><div class="line"><button onclick="moveMonth(-1)">←</button><strong>'+month+'</strong><button onclick="moveMonth(1)">→</button></div><br><div class="month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<small>'+x+'</small>').join('')+cells+'</div><p>Estimated credit dates · '+v.q.name+'</p><button onclick="downloadPlan(true)">Export calendar .ics</button> <button onclick="downloadPlan(false)">Export schedule .csv</button></section>'+v.rows.map((a,i)=>milestone('Transfer '+(i+1)+' · '+a.date,'Pay ¥'+money(a.pay)+' → gross '+currency()+' '+money(a.gross)+' · expected credit '+a.credit)).join('')
+ const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=>'<small>'+day+'</small>').join('')
+ return '<section><div class="line calendar-controls"><button type="button" id="previousMonth" aria-label="Previous month" onclick="moveMonth(-1)">'+navigationIcon('m14 6-6 6 6 6')+'</button>'+
+  '<strong>'+month+'</strong><button type="button" id="nextMonth" aria-label="Next month" onclick="moveMonth(1)">'+navigationIcon('m10 6 6 6-6 6')+'</button></div>'+
+  '<div class="month">'+weekdays+cells+'</div><div class="action-row"><button onclick="downloadPlan(true)">Export ICS</button><button onclick="downloadPlan(false)">Export CSV</button></div></section>'+
+  '<section><h2>Transfer schedule</h2><p class="data-facts">'+esc(v.q.name)+'</p>'+
+  v.rows.map((a,i)=>milestone('Transfer '+(i+1)+' · '+a.date,'Pay ¥'+money(a.pay)+' · Gross '+currency()+' '+money(a.gross)+' · Estimated school credit '+a.credit)).join('')+'</section>'
 }
 function downloadPlan(ics){
  let {v,p}=snapshot,lines=['send,gross_'+currency().toLowerCase()+',pay_cny,arrival,credit',...v.rows.map(a=>[a.date,(a.gross/100).toFixed(2),(a.pay/100).toFixed(2),a.arrive,a.credit].join(','))]
