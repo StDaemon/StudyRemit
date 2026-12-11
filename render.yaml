@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: studyremit-cmu-demo
+    runtime: python
+    plan: free
+    buildCommand: python -m compileall -q .
+    startCommand: python -B server.py --no-browser
+    healthCheckPath: /healthz

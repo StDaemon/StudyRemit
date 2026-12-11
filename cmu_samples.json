@@ -1,0 +1,123 @@
+[
+  {
+    "recipient": "CMU",
+    "country": "CN",
+    "currency": "USD",
+    "amount": 10000,
+    "observed": 1796990447,
+    "options": [
+      {
+        "method": "UnionPay debit card in Chinese Yuan (CNY)",
+        "pay": 69100,
+        "net": 10000,
+        "rate": 6.9032169,
+        "effective": 6.91,
+        "fee": "0",
+        "expiry": "2026-12-11T12:30:47Z"
+      },
+      {
+        "method": "RMB transfer in Chinese Yuan (CNY) - A Payment notice/bill/invoice from institution is required",
+        "pay": 69100,
+        "net": 10000,
+        "rate": 6.9032169,
+        "effective": 6.91,
+        "fee": "0",
+        "expiry": "2026-12-11T12:30:47Z"
+      },
+      {
+        "method": "Weixin Pay in CNY - A studying certificate and payment notice/bill/invoice from institution are both required",
+        "pay": 69400,
+        "net": 10000,
+        "rate": 6.93914371,
+        "effective": 6.94,
+        "fee": "0",
+        "expiry": "2026-12-11T12:30:47Z"
+      },
+      {
+        "method": "UnionPay credit card in Chinese Yuan (CNY)",
+        "pay": 69400,
+        "net": 10000,
+        "rate": 6.93914371,
+        "effective": 6.94,
+        "fee": "0",
+        "expiry": "2026-12-11T12:30:47Z"
+      },
+      {
+        "method": "Debit/Credit Card in CNY",
+        "pay": 71300,
+        "net": 10000,
+        "rate": 7.12555223,
+        "effective": 7.13,
+        "fee": "0",
+        "expiry": "2026-12-11T12:30:47Z"
+      }
+    ],
+    "url": "https://www.flywire.com/pay/cmu",
+    "archive": true
+  },
+  {
+    "recipient": "CMU",
+    "country": "CN",
+    "currency": "USD",
+    "amount": 1000000,
+    "observed": 1796990513,
+    "options": [
+      {
+        "method": "UnionPay debit card in Chinese Yuan (CNY)",
+        "pay": 6784100,
+        "net": 1000000,
+        "rate": 6.78426052,
+        "effective": 6.7841,
+        "fee": "0",
+        "expiry": "2026-12-11T12:31:53Z"
+      },
+      {
+        "method": "RMB transfer in Chinese Yuan (CNY) - A Payment notice/bill/invoice from institution is required",
+        "pay": 6784100,
+        "net": 1000000,
+        "rate": 6.78426052,
+        "effective": 6.7841,
+        "fee": "0",
+        "expiry": "2026-12-11T12:31:53Z"
+      },
+      {
+        "method": "Alipay in Chinese Yuan (CNY) - A Payment notice/bill/invoice from institution is required",
+        "pay": 6829200,
+        "net": 1000000,
+        "rate": 6.82920167,
+        "effective": 6.8292,
+        "fee": "0",
+        "expiry": "2026-12-11T12:31:53Z"
+      },
+      {
+        "method": "Weixin Pay in CNY - A studying certificate and payment notice/bill/invoice from institution are both required",
+        "pay": 6857200,
+        "net": 1000000,
+        "rate": 6.8572996,
+        "effective": 6.8572,
+        "fee": "0",
+        "expiry": "2026-12-11T12:31:53Z"
+      },
+      {
+        "method": "UnionPay credit card in Chinese Yuan (CNY)",
+        "pay": 6892600,
+        "net": 1000000,
+        "rate": 6.89274883,
+        "effective": 6.8926,
+        "fee": "0",
+        "expiry": "2026-12-11T12:31:53Z"
+      },
+      {
+        "method": "Debit/Credit Card in CNY",
+        "pay": 7072900,
+        "net": 1000000,
+        "rate": 7.07263597,
+        "effective": 7.0729,
+        "fee": "0",
+        "expiry": "2026-12-11T12:31:53Z"
+      }
+    ],
+    "url": "https://www.flywire.com/pay/cmu",
+    "archive": true
+  }
+]
