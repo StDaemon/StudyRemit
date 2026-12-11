@@ -3,6 +3,6 @@ services:
     name: studyremit-cmu-demo
     runtime: python
     plan: free
-    buildCommand: python -m compileall -q .
-    startCommand: python -B server.py --no-browser
+    buildCommand: python -m compileall -q backend tools server.py
+    startCommand: python -B -m backend.server --no-browser
     healthCheckPath: /healthz

@@ -1,0 +1,29 @@
+[build]
+  publish = "frontend"
+  command = "python3 tools/prepare_netlify_python.py"
+
+[build.environment]
+  PYTHON_VERSION = "3.13"
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = [
+    "backend/**/*.py",
+    "backend/schema.sql",
+    "backend/markets/cmu_samples.json",
+    "netlify/runtime/python/**",
+  ]
+
+[functions."market-refresh"]
+  schedule = "*/5 * * * *"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
