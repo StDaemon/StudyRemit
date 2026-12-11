@@ -91,25 +91,30 @@ function importRate(i){
  if(historical||currency()==='HKD'&&x.bank==='中国银行')fee=null
  let r={...baseQuote(),name:x.bank+(x.feed==='BOC'?' official':' indicative'),school:s.schoolKey||'',rate:x.rate.toFixed(4),stamp:localTime(new Date(x.date)),expiry:localTime(new Date(Date.now()+3600000)),source:x.url,kind:'Public tariff estimate',days:'',pct:'',floor:'',follow:key5(x),benchmark:ref?.rate||'',benchDate:ref?'Frankfurter '+ref.date:''}
  if(fee)Object.assign(r,{fixed:fee.fixed,pct:fee.pct,floor:fee.floor,ceiling:fee.ceiling,feeSource:fee.url,feeFingerprint:JSON.stringify(fee)})
- editing=(s.offers||[]).findIndex(a=>a.name===r.name);deskDraft=r;go('rates');$('editor').scrollIntoView();notify('Review all fees and timing. Linked rates refresh until your review deadline. Changed tariffs require a new review.')
+ editQuote((s.offers||[]).findIndex(a=>a.name===r.name),r)
+ notify('Review all fees and timing. Linked rates refresh until your review deadline. Changed tariffs require a new review.')
 }
 function marketsPage(){
  marketRows=latest5(currency())
  let ref=marketRows.find(x=>x.feed==='History'),banks=marketRows.filter(x=>!x.reference&&!x.amount&&x.feed!=='History'),samples=marketRows.filter(x=>x.amount),w=s.watches||[]
  let eligible=marketRows.map((x,i)=>'<option value="'+i+'" '+(key5(x)===chartKey||!chartKey&&x===ref?'selected':'')+'>'+esc(x.bank+' · '+x.feed)+'</option>').join('')
- let html='<section><h2>Reference rate</h2>'+(ref?'<p><strong class="key-figure">'+ref.rate.toFixed(4)+'</strong> CNY / '+currency()+'</p><p class="data-facts">'+link(ref.url,ref.bank)+' · '+esc(ref.date)+(current5(ref)?'':' · Stale')+'</p>':'<p>No dated reference rates.</p>')+(user.admin?button5('Refresh sources','pull5(true)',true):'')+button5('Wise quote',"$('wiseAmount').scrollIntoView({block:'center'});$('wiseAmount').focus()",true)+'<p id="marketStatus" role="status">'+(marketReady?'':'Loading public sources…')+'</p></section>'
- html+=mini('Rate history and alerts','<label>Series<select id="watchFeed" onchange="chartKey=key5(marketRows[+this.value]);drawHistory()">'+eligible+'</select></label>'+[7,30,90].map(n=>button5(n+' days','historyDays='+n+';drawHistory()',n!==historyDays)).join('')+'<div id="curve"></div><div class="formgrid">'+select('side','Trigger at or',['below','above'],'below')+field('targetRate','Target CNY per '+currency(),ref?.rate||'','number','step="0.0001"')+'</div>'+button5('Save alert','addWatch()')+button5('Enable browser notifications','enableAlerts()',true)+'<p>Browser notifications require an open signed-in tab.</p>'+w.map((a,i)=>milestone(esc(a.bank+' · '+a.feed+' · '+a.side+' or equal to '+a.target),button5('Remove','s.watches.splice('+i+',1);save();refreshStudio()',true,true)+marketData.alerts.filter(b=>b.watch===a.id).slice(0,5).map(b=>'<p>Matched '+b.rate+' · '+esc(b.stamp)+'</p>').join(''))).join(''))
- html+=mini('Independent references',table5(['Source','CNY per unit','Published','Scope'],marketRows.filter(x=>x.reference||x.feed==='History').map(x=>[link(x.url,x.bank),x.rate.toFixed(5),esc(x.date),esc(x.kind)+(current5(x)?'':' · stale')])))
- html+='<div id="bankAnchor"></div>'+mini('Bank sell rates',''+table5(['Bank','CNY / '+currency(),'Published','Source','Action'],banks.map(x=>[esc(x.bank),x.rate.toFixed(4),esc(x.date),link(x.url,x.kind),current5(x)?button5('Import','importRate('+marketRows.indexOf(x)+')'):'Stale / unavailable'])))
- html+=mini('Published wire tariffs',''+Object.entries(marketData.feeds).filter(([k])=>k.startsWith('Fee ')).map(([k,f])=>milestone(esc(k.slice(4)),f.data?link(f.data.url,'Official page')+' · '+f.data.pct+'% (¥'+f.data.floor+'–'+f.data.ceiling+') + ¥'+f.data.fixed+' · '+esc(f.data.note)+' · '+(freshFeed(f)?'retrieved ':'stale ')+stamp5(f.success):'Unavailable')).join(''))
- html+=mini('Payment platform observations','<p>Examples apply only to the listed amount and are excluded from tuition comparisons.</p>'+samples.map(x=>milestone(esc(x.bank)+' · '+link(x.url,'Source'),esc(x.date)+' · '+(current5(x)?'observed':'stale')+' · CNY '+x.amount+' sent · CNY '+x.fee+' fee · '+currency()+' '+x.net+' received · rate '+x.rate.toFixed(5))).join('')+'<h3>Wise quote</h3>'+'<p>This Wise route is unavailable to mainland Chinese citizens paying CMU from mainland bank accounts. Wise receives only the currency pair and amount.</p>'+'<label>Amount type<select id="wiseSide">'+[['sourceAmount','Pay CNY'],['targetAmount','Receive '+currency()]].map(([value,name])=>'<option value="'+value+'" '+(value===(wiseLive?.side||(s.budget?'sourceAmount':'targetAmount'))?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+field('wiseAmount','Quote amount',wiseLive?.amount||(s.budget?s.b:Math.max(0,s.amount-s.paid)),'number')+flag('wiseRepeat','Refresh the Wise quote every 10 minutes on this page',wiseLive?.repeat)+button5('Request Wise quote','inquire5()')+button5('Stop repeat','wiseLive=null;wiseSeq++;wiseHtml="";refreshStudio()',true)+'<div id="wiseResult">'+wiseHtml+'</div><p>Get Flywire and Convera quotes through the school portal.</p>'+trackers.map(x=>link(x[1],x[0])).join(' · '))
+ let html='<section><h2>Reference rate</h2>'+(ref?'<p><strong class="key-figure">'+ref.rate.toFixed(4)+'</strong> CNY / '+currency()+'</p><p class="data-facts">'+link(ref.url,ref.bank)+' · '+esc(ref.date)+(current5(ref)?'':' · Stale')+'</p>':'<p>No dated reference rates.</p>')+(user.admin?button5('Refresh sources','pull5(true)',true):'')+'<p id="marketStatus" role="status">'+(marketReady?'':'Loading public sources…')+'</p></section>'
+ const bankRows=banks.map(x=>'<article class="workspace-row"><div><h3 data-verbatim>'+esc(x.bank)+'</h3>'+
+  '<strong>'+x.rate.toFixed(4)+' CNY / '+currency()+'</strong><p class="data-facts">'+link(x.url,x.kind)+' · '+esc(x.date)+'</p></div>'+
+  (current5(x)?button5('Import quote','importRate('+marketRows.indexOf(x)+')',true):'<small>Stale / unavailable</small>')+'</article>').join('')
+ html+='<div id="bankAnchor"></div>'+mini('Bank sell rates',bankRows||'<p>No bank rates available.</p>')
+ html+=disclosure('market-history','Rate history and alerts','<label>Series<select id="watchFeed" onchange="chartKey=key5(marketRows[+this.value]);drawHistory()">'+eligible+'</select></label>'+[7,30,90].map(n=>button5(n+' days','historyDays='+n+';drawHistory()',n!==historyDays)).join('')+'<div id="curve"></div><div class="formgrid">'+select('side','Trigger at or',['below','above'],'below')+field('targetRate','Target CNY per '+currency(),ref?.rate||'','number','step="0.0001"')+'</div>'+button5('Save alert','addWatch()')+button5('Enable browser notifications','enableAlerts()',true)+'<p>Browser notifications require an open signed-in tab.</p>'+w.map((a,i)=>milestone(esc(a.bank+' · '+a.feed+' · '+a.side+' or equal to '+a.target),button5('Remove','s.watches.splice('+i+',1);save();refreshStudio()',true,true)+marketData.alerts.filter(b=>b.watch===a.id).slice(0,5).map(b=>'<p>Matched '+b.rate+' · '+esc(b.stamp)+'</p>').join(''))).join(''))
+ html+=disclosure('market-references','Independent references',table5(['Source','CNY per unit','Published','Scope'],marketRows.filter(x=>x.reference||x.feed==='History').map(x=>[link(x.url,x.bank),x.rate.toFixed(5),esc(x.date),esc(x.kind)+(current5(x)?'':' · stale')])))
+ html+=disclosure('market-tariffs','Published wire tariffs',''+Object.entries(marketData.feeds).filter(([k])=>k.startsWith('Fee ')).map(([k,f])=>milestone(esc(k.slice(4)),f.data?link(f.data.url,'Official page')+' · '+f.data.pct+'% (¥'+f.data.floor+'–'+f.data.ceiling+') + ¥'+f.data.fixed+' · '+esc(f.data.note)+' · '+(freshFeed(f)?'retrieved ':'stale ')+stamp5(f.success):'Unavailable')).join('')||'<p>No published tariffs available.</p>')
+ html+=disclosure('market-platforms','Payment platform observations','<p>Examples apply only to the listed amount and are excluded from tuition comparisons.</p>'+samples.map(x=>milestone(esc(x.bank)+' · '+link(x.url,'Source'),esc(x.date)+' · '+(current5(x)?'observed':'stale')+' · CNY '+x.amount+' sent · CNY '+x.fee+' fee · '+currency()+' '+x.net+' received · rate '+x.rate.toFixed(5))).join('')+'<h3>Wise quote</h3>'+'<p>This Wise route is unavailable to mainland Chinese citizens paying CMU from mainland bank accounts. Wise receives only the currency pair and amount.</p>'+'<label>Amount type<select id="wiseSide">'+[['sourceAmount','Pay CNY'],['targetAmount','Receive '+currency()]].map(([value,name])=>'<option value="'+value+'" '+(value===(wiseLive?.side||(s.budget?'sourceAmount':'targetAmount'))?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+field('wiseAmount','Quote amount',wiseLive?.amount||(s.budget?s.b:Math.max(0,s.amount-s.paid)),'number')+flag('wiseRepeat','Refresh the Wise quote every 10 minutes on this page',wiseLive?.repeat)+button5('Request Wise quote','inquire5()')+button5('Stop repeat','wiseLive=null;wiseSeq++;wiseHtml="";refreshStudio()',true)+'<div id="wiseResult">'+wiseHtml+'</div><p>Get Flywire and Convera quotes through the school portal.</p>'+trackers.map(x=>link(x[1],x[0])).join(' · '))
  let processor=marketData.feeds['Stripe HK merchant'],fees=processor?.data?.rules
- if(fees)html+=mini('Hong Kong merchant fees',table5(['Payment method','Published fee'],[['Domestic cards',fees.domestic],['Alipay',fees.alipay],['WeChat Pay',fees.wechat]].map(([name,f])=>[name,f.pct+'% + HKD '+f.fixed.toFixed(2)]))+'<p>International cards +'+fees.international+'% · Currency conversion +'+fees.conversion+'%</p><p>Charged to the Hong Kong merchant. Student charges depend on the school.</p>'+link(processor.data.url,'Official fee schedule')+' · '+(freshFeed(processor)?'Retrieved':'Stale')+' '+stamp5(processor.success))
+ if(fees)html+=disclosure('market-stripe','Hong Kong merchant fees',table5(['Payment method','Published fee'],[['Domestic cards',fees.domestic],['Alipay',fees.alipay],['WeChat Pay',fees.wechat]].map(([name,f])=>[name,f.pct+'% + HKD '+f.fixed.toFixed(2)]))+'<p>International cards +'+fees.international+'% · Currency conversion +'+fees.conversion+'%</p><p>Charged to the Hong Kong merchant. Student charges depend on the school.</p>'+link(processor.data.url,'Official fee schedule')+' · '+(freshFeed(processor)?'Retrieved':'Stale')+' '+stamp5(processor.success))
  let aw=marketData.feeds['Airwallex HK business'],a=aw?.data
- if(a)html+=mini('Airwallex HK business',table5(['Service','Published fee'],[['FX markup from',a.fx_floor[0]+'%'],['SWIFT transfer range','HKD '+a.swift.join('–')],['Domestic cards',a.domestic[0]+'% + HKD '+a.domestic[1].toFixed(2)],['International cards',a.international[0]+'% + HKD '+a.international[1].toFixed(2)]] )+'<p>Business rates. Request a final quote.</p>'+link(a.url,'Official fee schedule')+' · '+(freshFeed(aw)?'Retrieved':'Stale')+' '+stamp5(aw.success))
- html+=mini('Source monitor',table5(['Source','Interval','Last success','Status'],Object.entries(marketData.feeds).map(([k,f])=>[esc(k),f.interval/60+' min',stamp5(f.success),esc(f.error||(freshFeed(f)?'Fetched':'Stale'))])))
- setTimeout(drawHistory,0);return html
+ if(a)html+=disclosure('market-airwallex','Airwallex HK business',table5(['Service','Published fee'],[['FX markup from',a.fx_floor[0]+'%'],['SWIFT transfer range','HKD '+a.swift.join('–')],['Domestic cards',a.domestic[0]+'% + HKD '+a.domestic[1].toFixed(2)],['International cards',a.international[0]+'% + HKD '+a.international[1].toFixed(2)]] )+'<p>Business rates. Request a final quote.</p>'+link(a.url,'Official fee schedule')+' · '+(freshFeed(aw)?'Retrieved':'Stale')+' '+stamp5(aw.success))
+ html+=disclosure('market-monitor','Source monitor',table5(['Source','Interval','Last success','Status'],Object.entries(marketData.feeds).map(([k,f])=>[esc(k),f.interval/60+' min',stamp5(f.success),esc(f.error||(freshFeed(f)?'Fetched':'Stale'))])))
+ return html
 }
+panel.addEventListener('toggle',event=>{if(event.target.id==='market-history'&&event.target.open)drawHistory()},true)
 async function drawHistory(){
  let e=$('curve');if(!e)return
  let x=marketRows[+$('watchFeed').value];if(!x){e.textContent='Waiting for observations';return}
@@ -200,16 +205,39 @@ function ledgerPage(){
  if(source)links.push(link(source,'Recipient portal'))
  const recheck=portal&&l.rows.some(row=>row.stage===0)&&(portal.until===null||portal.until<=Date.now())
   ?'<p class="warn">Recheck the total in Flywire before paying.</p>':''
- let html=mini('Payment tracking','<p>Only amounts credited to the recipient count toward the balance.</p>'+button5(l?'Replace tracked plan':'Track selected plan','startTrackingPlan()')+' '+links.join(' · ')+recheck)
+ let html=l?'':mini('No confirmed plan',button5('Compare routes','go("compare")')+
+  (snapshot?.v?button5('Track selected plan','startTrackingPlan()',true):''))+
+  disclosure('ledger-tracking-links','Provider tracking',links.join(' · '))
  if(l){
- let t=totals(l)
-  html+='<div class="tiles">'+tile('Credited / due · '+c,money(t.posted)+' / '+money(l.goal),t.gap>0?'Outstanding '+money(t.gap):t.gap<0?'Overpayment '+money(-t.gap):'Fully credited')+tile('Actual spending · CNY',money(t.spent),'Variance on sent transfers '+money(t.delta))+tile('Added fees · CNY',t.fees===null?'Undisclosed':money(t.fees),feeVarianceText(t.feeDelta))+'</div>'+mini(esc(l.route)+' · frozen '+esc(l.created),track(Math.min(100,100*t.posted/l.goal))+(t.gap>0?'<p class="warn">Balance outstanding. Verify pending transfers before arranging another payment.</p>':'')+(!l.budget?button5('Apply credited amount','applyCredit()'):''))
-  html+=l.rows.map((r,i)=>{
-   const plannedFee=Number.isFinite(r.fee)?'including ¥'+money(r.fee)+' added fees':'Fees undisclosed'
-   return mini('Transfer '+(i+1)+' · '+esc(stages[r.stage]),'<p>Planned '+esc(r.date)+' · credit by '+esc(r.credit)+' · ¥'+money(r.pay)+' ('+plannedFee+') → '+c+' '+money(r.net)+'</p>'+(r.stage===3&&r.actual!==r.net?'<p class="warn">Posted minus expected '+c+' '+money(r.actual-r.net)+'</p>':'')+(r.stage<3&&r.credit&&r.credit<today5()?'<p class="warn">Expected posting date has passed. Check the provider and bursar.</p>':'')+'<div class="formgrid">'+select('stage'+i,'Status',stages,stages[r.stage])+field('actualDate'+i,'Event date',r.dateActual||today5(),'date')+field('spent'+i,'Actual total CNY (required after sending)',r.stage?moneyRaw(r.spent):'')+field('fees'+i,'Actual fees CNY (blank if undisclosed)',r.stage&&Number.isFinite(r.charges)?moneyRaw(r.charges):'')+field('net'+i,'Credited '+c+' (required after credit)',r.stage===3?moneyRaw(r.actual):'')+field('memo'+i,'Fictional receipt note',r.memo,'text','maxlength="160"')+'<label>Receipt from library<select id="file'+i+'"><option value="">None</option>'+fileList.map(f=>'<option value="'+f.id+'" '+(r.file===f.id?'selected':'')+'>'+esc(f.filename)+'</option>').join('')+'</select></label></div>'+button5('Save status','record5('+i+')')+'<details><summary>Event history ('+r.log.length+')</summary>'+r.log.map(a=>'<p>'+esc(a.date)+' · '+esc(stages[a.stage])+' · ¥'+money(a.spent)+' · posted '+money(a.actual)+' · logged '+esc(a.at)+'</p>').join('')+'</details>')
+  const t=totals(l)
+  html+='<div class="tiles">'+tile('Credited / due · '+c,money(t.posted)+' / '+money(l.goal),t.gap>0?'Amount still due '+money(t.gap):t.gap<0?'Overpayment '+money(-t.gap):'Fully credited')+
+   tile('Actual spending · CNY',money(t.spent))+'</div>'+
+   mini(esc(l.route),track(Math.min(100,100*t.posted/l.goal))+recheck+
+    '<div class="action-row section-actions">'+(!l.budget?button5('Apply credited amount','applyCredit()',t.posted===0):'')+
+     button5('Receipts','revealSection("ledger-receipts")',true)+'</div>')
+  html+='<h2>Transfers</h2>'+l.rows.map((r,i)=>{
+   const plannedFee=Number.isFinite(r.fee)?'Planned fees ¥'+money(r.fee):'Fees undisclosed'
+   const summary='<div class="line"><h3>Transfer '+(i+1)+'</h3><strong>'+esc(stages[r.stage])+'</strong></div>'+
+    '<p class="data-facts">'+esc(r.date)+' · ¥'+money(r.pay)+' → '+c+' '+money(r.net)+'</p>'
+   const planned='<p>Expected credit '+esc(r.credit)+' · '+plannedFee+'</p>'
+   const warning=r.stage===3&&r.actual!==r.net?'<p class="warn">Posted minus expected '+c+' '+money(r.actual-r.net)+'</p>':
+    r.stage<3&&r.credit&&r.credit<today5()?'<p class="warn">Expected posting date has passed. Check the provider and bursar.</p>':''
+   const form='<div class="formgrid">'+
+    select('stage'+i,'Status',stages,stages[r.stage])+field('actualDate'+i,'Event date',r.dateActual||today5(),'date')+
+    field('spent'+i,'Actual total CNY (required after sending)',r.stage?moneyRaw(r.spent):'')+
+    field('fees'+i,'Actual fees CNY (blank if undisclosed)',r.stage&&Number.isFinite(r.charges)?moneyRaw(r.charges):'')+
+    field('net'+i,'Credited '+c+' (required after credit)',r.stage===3?moneyRaw(r.actual):'')+
+    field('memo'+i,'Fictional receipt note',r.memo,'text','maxlength="160"')+
+    '<label>Receipt from library<select id="file'+i+'"><option value="">None</option>'+
+    fileList.map(f=>'<option value="'+f.id+'" '+(r.file===f.id?'selected':'')+'>'+esc(f.filename)+'</option>').join('')+'</select></label></div>'
+   const history=r.log.map(event=>'<p>'+esc(event.date)+' · '+esc(stages[event.stage])+' · ¥'+money(event.spent)+' · posted '+money(event.actual)+' · logged '+esc(event.at)+'</p>').join('')
+   return '<section class="transfer6">'+summary+planned+warning+disclosure('transfer-'+i,'Update transfer',
+    form+button5('Save status','record5('+i+')')+disclosure('transfer-history-'+i,'Event history ('+r.log.length+')',history))+'</section>'
   }).join('')
  }
- return html+mini('Receipts','<p>Fictional PDF, PNG or JPEG up to 4 MiB. Receipt data is encrypted, and file labels stay visible. Lost passphrases cannot be recovered. Save transfer edits before uploading.</p><input type="file" id="upload5" accept=".pdf,.png,.jpg,.jpeg">'+button5('Upload receipt','upload5File()')+fileList.map(f=>milestone(esc(f.filename)+' · '+f.size+' bytes','SHA-256 '+esc(f.digest.slice(0,16))+'… '+button5('Download',"fileOp('download','"+f.id+"')")+button5('Delete',"fileOp('removeFile','"+f.id+"')",true,true))).join(''))
+ return html+disclosure('ledger-receipts','Receipts','<p>Fictional PDF, PNG or JPEG up to 4 MiB. Receipt data is encrypted, and file labels stay visible. Lost passphrases cannot be recovered. Save transfer edits before uploading.</p><input type="file" id="upload5" accept=".pdf,.png,.jpg,.jpeg">'+button5('Upload receipt','upload5File()')+fileList.map(f=>milestone(esc(f.filename)+' · '+f.size+' bytes','SHA-256 '+esc(f.digest.slice(0,16))+'… '+button5('Download',"fileOp('download','"+f.id+"')")+button5('Delete',"fileOp('removeFile','"+f.id+"')",true,true))).join(''))
+  +(l?disclosure('ledger-plan','Tracked plan details','<p>'+esc(l.created)+'</p>'+links.join(' · ')+
+   '<div class="action-row section-actions">'+button5('Replace tracked plan','startTrackingPlan()',true)+'</div>'):'')
 }
 const moneyRaw=n=>(n/100).toFixed(2)
 async function upload5File(){
@@ -234,7 +262,9 @@ function saveBudget(){
 function budgetPage(){
  let b=s.planBudget||{cap:0,tuition:s.budget?0:snapshot?.v?.cost||0,monthly:0,months:12,extra:0,livingPaid:0,otherPaid:0}
  let planned=b.tuition+b.monthly*b.months+b.extra,actual=(s.ledger?totals(s.ledger).spent:0)+b.livingPaid+b.otherPaid
- return '<div class="tiles">'+tile('Planned CNY',money(planned),'')+tile('Spent CNY',money(actual),'')+tile('Planned balance CNY',money(b.cap-planned),planned>b.cap?'Over budget':'Within budget')+'</div>'+mini('Term budget · CNY','<p>Exclude transfers already recorded in Settlement.</p><div class="formgrid">'+field('cap5','Total funding',moneyRaw(b.cap))+field('tuition5','Planned tuition',moneyRaw(b.tuition))+field('monthly5','Monthly living expenses',moneyRaw(b.monthly))+field('months5','Months',b.months,'number')+field('extra5','Other planned costs',moneyRaw(b.extra))+field('livingPaid5','Other living expenses paid',moneyRaw(b.livingPaid))+field('otherPaid5','Other expenses paid',moneyRaw(b.otherPaid))+'</div>'+button5('Save budget','saveBudget()')+button5('Use selected CNY cost for tuition',"if(snapshot?.v)$('tuition5').value=moneyRaw(snapshot.v.cost)",true)+track(b.cap?Math.min(100,100*actual/b.cap):0)+'Remaining cash ¥'+money(b.cap-actual))+mini('Saved budgets',table5(['Task','Funding','Plan','Spent'],book.list.filter(x=>x.data.planBudget).map(x=>{let a=x.data.planBudget;return [esc(x.name),money(a.cap),money(a.tuition+a.monthly*a.months+a.extra),money(a.livingPaid+a.otherPaid+(x.data.ledger?totals(x.data.ledger).spent:0))]})))
+ const summary=s.planBudget?'<div class="tiles">'+tile('Planned CNY',money(planned),'')+tile('Spent CNY',money(actual),'')+tile('Planned balance CNY',money(b.cap-planned),planned>b.cap?'Over budget':'Within budget')+'</div>':
+  mini('No budget for this payment',button5('Set up budget','revealSection("budget-editor","cap5")'))
+ return summary+disclosure('budget-editor','Edit term budget','<p>Exclude transfers already recorded in Settlement.</p><div class="formgrid">'+field('cap5','Total funding',moneyRaw(b.cap))+field('tuition5','Planned tuition',moneyRaw(b.tuition))+field('monthly5','Monthly living expenses',moneyRaw(b.monthly))+field('months5','Months',b.months,'number')+field('extra5','Other planned costs',moneyRaw(b.extra))+field('livingPaid5','Other living expenses paid',moneyRaw(b.livingPaid))+field('otherPaid5','Other expenses paid',moneyRaw(b.otherPaid))+'</div>'+button5('Save budget','saveBudget()')+button5('Use selected CNY cost for tuition',"if(snapshot?.v)$('tuition5').value=moneyRaw(snapshot.v.cost)",true)+track(b.cap?Math.min(100,100*actual/b.cap):0)+'Remaining cash ¥'+money(b.cap-actual))+budgetChart6()+(book.list.some(x=>x.data.planBudget)?disclosure('budget-saved','Saved budgets',table5(['Task','Funding','Plan','Spent'],book.list.filter(x=>x.data.planBudget).map(x=>{let a=x.data.planBudget;return [esc(x.name),money(a.cap),money(a.tuition+a.monthly*a.months+a.extra),money(a.livingPaid+a.otherPaid+(x.data.ledger?totals(x.data.ledger).spent:0))]}))):'')
 }
 const reviewChecks=['Amount and budget checked','Recipient instructions checked independently','Timing and fees reviewed']
 function reviewUI(c){
@@ -253,17 +283,23 @@ function suiteView(){
  if(deskView6())return true
  if(!usdOnly())$('holidayStatus').textContent='US and China preview only. Add destination closures manually, or use your own calendar.'
  for(let k of ['amount','paid','single','daily'])$('l'+k).firstChild.textContent=fields[k].replace('USD',currency())
- if(page==='portals'){panel.innerHTML=chinaPanel72()+portalPage();updateChina72();return true}
+ if(page==='portals'){
+  const cmu=isCMU72(s)||cmuTuitionTask73(s)
+  panel.innerHTML=cmu?chinaPanel72()+disclosure('portal-other','Other portal quotes',portalPage()):
+   portalPage()+disclosure('portal-cmu','CMU Flywire quotes',chinaPanel72())
+  updateChina72()
+  return true
+ }
  if(page==='markets'){panel.innerHTML=marketsPage();return true}
  if(page==='schools'){panel.innerHTML=schoolsPage();return true}
- if(page==='budgets'){panel.innerHTML=budgetChart6()+budgetPage();return true}
+ if(page==='budgets'){panel.innerHTML=budgetPage();return true}
  if(page==='ledger'){
   if(fileTask!=='ready'){
    panel.textContent='Loading your receipt library…'
    if(!fileTask){fileTask='loading';request('files').then(x=>{fileList=x;fileTask='ready';if(page==='ledger')refreshStudio()}).catch(e=>{fileTask='';if(page==='ledger')panel.textContent=e.message+' Reopen Settlement to retry.'})}
    return true
   }
-  panel.innerHTML=ledgerHead6()+ledgerPage();decorateLedger6();return true
+  panel.innerHTML=ledgerPage()+ledgerHead6();decorateLedger6();return true
  }
  return false
 }
@@ -296,11 +332,11 @@ setInterval(()=>{
 // A portal total is kept intact and never extrapolated to another amount.
 function portalPage(){
  const c=currency(),now=Date.now(),target=s.budget?Math.round(+s.b*100):Math.round((s.amount-s.paid)*100)
- let rows=(s.tickets||[]).map((t,i)=>({...t,i})),v=snapshot?.v
+ let rows=(s.tickets||[]).map((t,i)=>({...t,i}))
  let reason=t=>isCMU72(s)&&!(new URL(safeUrl(t.url)||'https://invalid.example').hostname==='flywire.com'||new URL(safeUrl(t.url)||'https://invalid.example').hostname.endsWith('.flywire.com'))?'School channel mismatch':t.ccy&&t.ccy!==c?'Different currency':!t.checked?'Unverified':!(Date.parse(t.at)<=now&&now<Date.parse(t.exp))?'Outside validity':(s.budget?t.pay:t.net)!==target?'Different amount':t.school!==s.schoolKey?'Different recipient':!t.credit||t.credit>s.due?'Check deadline':'Amount matched'
  rows.sort((a,b)=>s.budget?b.net-a.net:a.pay-b.pay)
- return mini('Saved portal quotes','<p>Record the total from the school portal, including fees. Compare quotes only for the same amount.</p>'+[(s.schoolURL||s.guide?.url)?link(s.schoolURL||s.guide?.url,'School instructions'):'',link('https://www.flywire.com/pay','Flywire'),link('https://students.convera.com/','Convera')].filter(Boolean).join(' · ')+'<p class="data-facts">'+(s.schoolKey?esc(s.schoolKey)+' · ':'')+(s.budget?'Budget CNY ':'Net credit '+c+' ')+money(target)+'</p>'+(v&&s.advanced&&!s.examples?'<p>Selected modeled route · '+esc(v.q.name)+' · CNY '+money(v.cost)+' → '+c+' '+money(v.net)+'</p>':'')+(rows.length?table5(['Provider','Total CNY','Net '+c,'All-in rate','Fee disclosure','Quote status',''],rows.map(t=>[link(t.url,t.name),money(t.pay),money(t.net),(t.pay/t.net).toFixed(5),esc(t.fee||'Bundled / unknown'),esc(reason(t)+' · credit '+t.credit+' · expires '+t.exp),button5('Remove','if(confirm("Delete this observation?")){s.tickets.splice('+t.i+',1);save();refreshStudio()}',true,true)])):'<p>No saved portal quotes.</p>'))+
- mini('Add portal quote','<div class="formgrid">'+field('ptName','Provider / method','Flywire')+field('ptSchool','Recipient label',s.schoolKey)+field('ptURL','Public source URL · omit session tokens',s.schoolURL)+field('ptPay','Total paid CNY',s.budget?s.b:'')+field('ptNet','Expected net credit '+c,s.budget?'':moneyRaw(target))+field('ptFee','Fee detail, if disclosed')+field('ptAt','Quote date and time (local)',localTime(),'datetime-local')+field('ptExp','Expiry or review time (local)','','datetime-local')+field('ptCredit','Expected recipient posting','','date')+'</div>'+flag('ptCheck','I verified the amount, payer and recipient eligibility, and limits',false)+button5('Save portal quote','savePortal()'))
+ return mini('Saved portal quotes','<p>Record the total from the school portal, including fees. Compare quotes only for the same amount.</p>'+[(s.schoolURL||s.guide?.url)?link(s.schoolURL||s.guide?.url,'School instructions'):'',link('https://www.flywire.com/pay','Flywire'),link('https://students.convera.com/','Convera')].filter(Boolean).join(' · ')+'<p class="data-facts">'+(s.schoolKey?esc(s.schoolKey)+' · ':'')+(s.budget?'Budget CNY ':'Net credit '+c+' ')+money(target)+'</p>'+(rows.length?table5(['Provider','Total CNY','Net '+c,'All-in rate','Fee disclosure','Quote status',''],rows.map(t=>[link(t.url,t.name),money(t.pay),money(t.net),(t.pay/t.net).toFixed(5),esc(t.fee||'Bundled / unknown'),esc(reason(t)+' · credit '+t.credit+' · expires '+t.exp),button5('Remove','if(confirm("Delete this observation?")){s.tickets.splice('+t.i+',1);save();refreshStudio()}',true,true)])):'<p>No saved portal quotes.</p>'))+
+ disclosure('portal-editor','Add portal quote','<div class="formgrid">'+field('ptName','Provider / method','Flywire')+field('ptSchool','Recipient label',s.schoolKey)+field('ptURL','Public source URL · omit session tokens',s.schoolURL)+field('ptPay','Total paid CNY',s.budget?s.b:'')+field('ptNet','Expected net credit '+c,s.budget?'':moneyRaw(target))+field('ptFee','Fee detail, if disclosed')+field('ptAt','Quote date and time (local)',localTime(),'datetime-local')+field('ptExp','Expiry or review time (local)','','datetime-local')+field('ptCredit','Expected recipient posting','','date')+'</div>'+flag('ptCheck','I verified the amount, payer and recipient eligibility, and limits',false)+button5('Save portal quote','savePortal()'))
 }
 function savePortal(){
  try{let t={ccy:currency(),name:val('ptName'),school:val('ptSchool'),url:safeUrl(val('ptURL')),pay:amount5(val('ptPay')),net:amount5(val('ptNet')),fee:val('ptFee'),at:val('ptAt'),exp:val('ptExp'),credit:val('ptCredit'),checked:$('ptCheck').checked}

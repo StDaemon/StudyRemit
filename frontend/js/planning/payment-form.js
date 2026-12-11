@@ -5,10 +5,21 @@ const defaults=JSON.parse(JSON.stringify(s));let snapshot=null;
 function save(){window.syncPortfolio?.()}
 let fields={schoolKey:'School or recipient',budget:'Set a CNY budget',amount:'Invoice amount · USD',paid:'Amount already credited · USD',b:'Budget · CNY',today:'Simulation date',due:'Credit deadline',single:'Per-transfer limit · USD',daily:'Daily limit · USD',split:'Multiple transfers permitted',cut:'Bank cutoff has passed',post:'School posting time · business days',pad:'Buffer · business days',h:'Closure dates · YYYY-MM-DD, separated by commas',a0:'Accept Campus Direct',a1:'Accept Express Education',a2:'Accept International Wire',wire:'Wire deduction per transfer · USD (blank if unknown)'}
 const businessDays=n=>n+' business '+(n===1?'day':'days')
+const paymentFields=document.createElement('div')
+paymentFields.className='formgrid'
+const paymentFlags=document.createElement('div')
+paymentFlags.className='action-row form-flags'
+const planningDetails=document.createElement('div')
+planningDetails.innerHTML='<details class="workspace-details"><summary>Dates and calculation options</summary><div class="details-content"><div class="formgrid"></div><div class="action-row form-flags"></div></div></details>'
+$('inputs').append(paymentFields,paymentFlags,planningDetails.firstChild)
+const planningFields=$('inputs').querySelector('.details-content')
 for(let [k,l] of Object.entries(fields)){
  let el=document.createElement('input'),lab=document.createElement('label'),flag=typeof s[k]==='boolean'
  el.type=flag?'checkbox':['today','due'].includes(k)?'date':['h','schoolKey'].includes(k)?'text':'number'
- el.step='0.01';el.value=s[k]??'';el.checked=!!s[k];lab.append(...flag?[el,l]:[l,el]);lab.id='l'+k;$('inputs').append(lab)
+ el.step='0.01';el.value=s[k]??'';el.checked=!!s[k];lab.append(...flag?[el,l]:[l,el]);lab.id='l'+k
+ const mainField=['schoolKey','budget','amount','paid','b','due','single','daily','split'].includes(k)
+ const group=mainField?(flag?paymentFlags:paymentFields):(flag?planningFields.lastElementChild:planningFields.firstElementChild)
+ group.append(lab)
  if(k==='schoolKey'){
   el.maxLength=120
   el.onchange=()=>{setPaymentRecipient(el.value);render()}
@@ -64,7 +75,7 @@ function render(){
  html+='</article>'
  }
  html+='</section>'
- if(v)html+='<section><h2>Transfer schedule</h2><p class="data-facts">'+esc(v.q.name)+' · Prepare by '+shift(v.start,-1,h)+' · Credit deadline '+s.due+'</p><div class="scroll"><table><thead><tr><th>Send date</th><th>Gross USD</th><th>Pay CNY</th><th>Estimated arrival</th><th>Estimated school credit</th></tr></thead><tbody>'+v.rows.map(a=>'<tr><td>'+a.date+'</td><td>'+money(a.gross)+'</td><td>'+money(a.pay)+'</td><td>'+a.arrive+'</td><td>'+a.credit+'</td></tr>').join('')+'</tbody></table></div><p class="data-facts">School posting '+businessDays(p.post)+' · Buffer '+businessDays(p.pad)+'</p></section>'
+ if(v)html+='<details id="compare-schedule" class="workspace-details"><summary>Transfer schedule</summary><div class="details-content"><p class="data-facts">'+esc(v.q.name)+' · Prepare by '+shift(v.start,-1,h)+' · Credit deadline '+s.due+'</p><div class="scroll"><table><thead><tr><th>Send date</th><th>Gross USD</th><th>Pay CNY</th><th>Estimated arrival</th><th>Estimated school credit</th></tr></thead><tbody>'+v.rows.map(a=>'<tr><td>'+a.date+'</td><td>'+money(a.gross)+'</td><td>'+money(a.pay)+'</td><td>'+a.arrive+'</td><td>'+a.credit+'</td></tr>').join('')+'</tbody></table></div><p class="data-facts">School posting '+businessDays(p.post)+' · Buffer '+businessDays(p.pad)+'</p></div></details>'
  snapshot={p,all,ok,best,v};out.innerHTML=html;out.querySelectorAll('button').forEach(e=>e.onclick=()=>{s.pick=e.dataset.route;s.checks=[];render()})
  }catch(e){out.textContent=e.message}window.refreshStudio?.()
 }

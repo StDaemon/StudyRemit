@@ -13,19 +13,23 @@ function wireCost72(net,rate,tariff){
 function chinaPanel72(){
  const current=!s.budget&&Math.max(0,Number(s.amount)-Number(s.paid))
  return mini(label72('Carnegie Mellon University','卡内基梅隆大学'),'<p>'+label72('For international tuition at CMU Pittsburgh, pay through Flywire using your Andrew ID. Do not wire directly to CMU.','匹兹堡校区的跨境学费须使用本人 Andrew ID，通过 Flywire 缴纳。请勿直接向学校电汇。')+'</p>'+link(cmuHome72,'CMU · Flywire')+' · '+link(cmuFaq72,label72('School policy','学校缴费政策'))+' · '+link(cmuPortal72,label72('Open Flywire','打开 Flywire'))+
- '<div class="formgrid">'+field('usd72',label72('Tuition due (USD)','应缴学费（USD）'),currency()==='USD'&&current?current:10000,'number','min=".01" max="9999999.99" step=".01" oninput="resetCMUDraft73();updateChina72()"')+'</div><div id="banks72"></div>'+button5(label72('Get Flywire quote','查询 Flywire 报价'),'queryCMU72()')+button5(label72('View historical quotes','查看历史报价'),'archiveCMU72()',true)+'<div id="quote72" aria-live="polite"></div>'+importPanel73())
+ '<div class="formgrid">'+field('usd72',label72('Tuition due (USD)','应缴学费（USD）'),currency()==='USD'&&current?current:10000,'number','min=".01" max="9999999.99" step=".01" oninput="resetCMUDraft73();updateChina72()"')+'</div>'+
+ '<div class="action-row">'+button5(label72('Get Flywire quote','查询 Flywire 报价'),'queryCMU72()')+
+ button5(label72('View historical quotes','查看历史报价'),'archiveCMU72()',true)+'</div><div id="quote72" aria-live="polite"></div>'+
+ importPanel73()+disclosure('portal-bank-estimates',label72('Mainland bank wire estimates','境内银行电汇估算'),'<div id="banks72"></div>'))
 }
 function localizeChina72(){
  const section=$('usd72')?.closest('section'),form=$('import73')
  if(!section||!form)return
- const open=form.open,fields=Array.from(section.querySelectorAll('input, textarea'),({id,value,checked})=>({id,value,checked}))
+ const open=[...section.querySelectorAll('details[open]')].map(details=>details.id)
+ const fields=Array.from(section.querySelectorAll('input, textarea'),({id,value,checked})=>({id,value,checked}))
  section.outerHTML=chinaPanel72()
  for(const {id,value,checked} of fields){
   const field=$(id)
   field.value=value
   if(field.type==='checkbox')field.checked=checked
  }
- $('import73').open=open
+ for(const id of open)$(id).open=true
  updateChina72()
 }
 let quoteRequest72=0,liveCheckout73=null
@@ -50,7 +54,8 @@ function updateChina72(){
   const estimate=wireCost72(cents,x.rate,tariff)
   return [esc(n)+'<br><small>'+esc(x.feed==='Bank comparison'?label72('Secondary','第三方采集'):label72('Official','银行官网'))+'</small>',link(x.url,x.rate.toFixed(5))+'<br>'+esc(x.date),money(estimate.principal),tariff?link(tariff.url,money(estimate.fee)):'—',tariff?money(estimate.total):'—']
  })
- el.innerHTML='<h3>'+label72('Mainland bank wire estimates','境内银行电汇估算')+'</h3>'+table5([label72('Bank','银行'),label72('Sell rate / date','卖出价 / 日期'),label72('FX principal CNY','购汇本金 CNY'),label72('Sender fees CNY','汇出费用 CNY'),label72('Indicative total CNY','估算总支出 CNY')],rows)+'<p>'+label72('Estimates exclude intermediary fees. China Merchants Bank assumes an existing FX balance and its specified online channel. These bank routes are for cost comparison only.','估算未计中转行扣费。招商银行费用按已有外汇余额及指定网银渠道测算。银行电汇仅供成本对照。')+'</p>'
+ el.innerHTML=rows.length?table5([label72('Bank','银行'),label72('Sell rate / date','卖出价 / 日期'),label72('FX principal CNY','购汇本金 CNY'),label72('Sender fees CNY','汇出费用 CNY'),label72('Indicative total CNY','估算总支出 CNY')],rows)+'<p>'+label72('Estimates exclude intermediary fees. China Merchants Bank assumes an existing FX balance and its specified online channel. These bank routes are for cost comparison only.','估算未计中转行扣费。招商银行费用按已有外汇余额及指定网银渠道测算。银行电汇仅供成本对照。')+'</p>':
+  '<p>No bank rates available.</p>'
 }
 function quoteRows72(q){
  return table5([label72('Payment method','付款方式'),label72('Pay CNY','人民币实付'),label72('Separate fee CNY','另列手续费 CNY'),label72('School receives USD','学校预计到账 USD'),label72('All-in CNY/USD','综合汇率 CNY/USD'),label72('Valid until (local)','有效至（本地时间）')],q.options.map(x=>[esc(x.method),money(x.pay),x.fee==='0'?'0.00':'—',money(x.net),x.effective.toFixed(6),esc(new Date(x.expiry).toLocaleString(cn7?'zh-CN':'en-GB'))]))
@@ -289,7 +294,8 @@ function verifyCMUTiming73(index){
  quote.checks={...quote.checks,[index]:{transit,post,pad,checkedAt:now,unknownExpiry}}
  s.pick='cmu:'+index
  render()
- $('cmu-plan-summary')?.focus({preventScroll:true})
+ if(snapshot?.v?.optionIndex===index)document.querySelector('.compare-inputs-toggle').setAttribute('aria-expanded','false')
+ $('cmu-plan-summary')?.focus()
 }
 
 const cmuPlanStatus73={
@@ -336,18 +342,16 @@ function renderCMUComparison73(p,out){
   const fee=route.fees===null?L('Undisclosed','未披露'):'¥'+money(route.fees)
   const timing=route.rows?'<p>'+L('Pay by ','最晚付款日期 ')+route.start+' · '+L('Estimated school credit ','预计学校入账 ')+route.rows[0].credit+'</p>':''
   const reason=route.reason?'<p class="warn">'+L(...cmuPlanStatus73[route.reason])+'</p>':''
-  const verify=['amount','expiry'].includes(route.reason)?'':cmuTimingForm73(option,index,quote,p,route.reason==='timing')
+  const verify=['amount','expiry'].includes(route.reason)?'':cmuTimingForm73(option,index,quote,p,route.reason==='timing'&&all.length===1)
   const selectPlan=route.reason?'':route===v?'<p>'+L('Selected single payment','已选单笔付款方案')+'</p>':
    '<button type="button" data-route="cmu:'+index+'">'+L('Use this single payment','选择此单笔付款方案')+'</button>'
   return '<article'+(route===v?' class="active"':'')+'><h3>'+esc(cmuOptionLabel73(option))+'</h3>'+
    '<p><strong>¥'+money(route.cost)+'</strong> · '+L('Included fee ','其中手续费 ')+fee+'</p>'+
    '<p class="data-facts">'+expiry+'</p>'+timing+reason+verify+selectPlan+'</article>'
  }).join('')
- const plan=v?'<p>'+L(
-  'The checkout amount is kept as one payment. Reconfirm the payable total and timing before paying.',
-  '官网报价按单笔整额安排。付款前请重新确认应付总额和入账时间。')+'</p>'+
+ const plan=v?disclosure('cmu-schedule',L('Transfer schedule','汇款日程'),
   table5([L('Pay by','最晚付款日期'),L('Total CNY','人民币总支出'),L('Net USD','学校应收 USD'),L('Estimated arrival','预计到账日'),L('Estimated school credit','预计学校入账日')],
-   v.rows.map(row=>[row.date,money(row.pay),money(row.net),row.arrive,row.credit])):''
+   v.rows.map(row=>[row.date,money(row.pay),money(row.net),row.arrive,row.credit]))):''
  out.innerHTML='<section id="cmu-routes" data-verbatim>'+heading+status+portalButton+controls+cards+plan+'</section>'
  if($('cmu-sort'))$('cmu-sort').onchange=event=>{s.fast=event.target.checked;s.pick='';render()}
  out.querySelectorAll('[data-route]').forEach(button=>button.onclick=()=>{
@@ -362,12 +366,14 @@ function localizeCMUComparison73(){
  if(!section)return
  const inputs=[...section.querySelectorAll('input[id]')].map(({id,value,checked})=>({id,value,checked}))
  const details=[...section.querySelectorAll('details')].map(element=>[element.querySelector('input')?.id,element.open])
+ const scheduleOpen=$('cmu-schedule')?.open
  render()
  for(const {id,value,checked} of inputs){
   const field=$(id)
   if(field){field.value=value;field.checked=checked}
  }
  for(const [id,open] of details)if(id&&$(id))$(id).closest('details').open=open
+ if($('cmu-schedule'))$('cmu-schedule').open=Boolean(scheduleOpen)
 }
 
 function copiedTotals73(text){

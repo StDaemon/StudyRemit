@@ -14,10 +14,38 @@ function addLegacyTask(){
  book.list.push({name:name.trim().slice(0,48),data:clone(defaults)});loadTask(book.list.length-1);go('compare')
 }
 function removeTask(i){if(book.list.length<2||!confirm('Delete this saved task?'))return;book.list.splice(i,1);loadTask(i<book.id?book.id-1:Math.min(book.id,book.list.length-1))}
-function go(k){page=k;month='';if(s.advanced&&!s.examples)render();else refreshStudio();window.scrollTo(0,0)}
+function go(k){
+ if(page==='rates'&&k!=='rates')resetQuoteEditor()
+ if(page!=='compare'&&k==='compare')document.querySelector('.compare-inputs-toggle').setAttribute('aria-expanded','false')
+ page=k;month=''
+ if(s.advanced&&!s.examples)render()
+ else refreshStudio()
+ window.scrollTo(0,0)
+}
 const tile=(label,value,detail='')=>`<section><small>${label}</small><strong>${value}</strong>${detail?`<small>${detail}</small>`:''}</section>`
 const track=n=>'<div class="track"><div class="fill" style="width:'+n+'%"></div></div>'
 const milestone=(a,b)=>'<div class="event"><b>'+a+'</b><br>'+b+'</div>'
+const disclosure=(id,label,body)=>`<details class="workspace-details" id="${id}"><summary>${label}</summary><div class="details-content">${body}</div></details>`
+function revealSection(id,field){
+ const section=$(id)
+ section.open=true
+ if(field)$(field)?.focus()
+ else section.querySelector('summary').focus()
+}
+const printSections=new Map()
+window.addEventListener('beforeprint',()=>{
+ const selectors=page==='compare'?'#compare-schedule,#cmu-schedule':
+  page==='insight7'?'#report-assumptions,#report-batches,#report-sensitivity,#report-plan':''
+ if(!selectors)return
+ for(const details of document.querySelectorAll(selectors)){
+  printSections.set(details,details.open)
+  details.open=true
+ }
+})
+window.addEventListener('afterprint',()=>{
+ for(const [details,wasOpen] of printSections)details.open=wasOpen
+ printSections.clear()
+})
 function home({v,ok,p,best}){
  let done=s.checks.filter(Boolean).length*20,last=v.rows.at(-1),delta=v.cost-best.cost
  const planned=tile('First transfer',v.start,v.rows.length+' transfers planned')
@@ -67,15 +95,17 @@ function lab({p,v}){
    <div id="analysis">${totals}<svg viewBox="0 0 540 215" role="img" aria-label="Estimated amount by exchange rate">
    <text x="10" y="18">${unit}${money(hi)}</text><text x="10" y="188">${unit}${money(lo)}</text>
    <text x="30" y="209">−10%</text><text x="262" y="209">0%</text><text x="480" y="209">+10%</text>
-   ${grid}${marks}</svg>${legend}<h2>Daily transfer limits</h2>
-   ${table5(['Daily '+currency(),'Transfers','Start by','Outcome'],outcomes)}</div></section>`
+   ${grid}${marks}</svg>${legend}
+   ${disclosure('scenario-limits','Daily transfer limits',table5(['Daily '+currency(),'Transfers','Start by','Outcome'],outcomes))}</div></section>`
 }
 function updateLab(slider){
  const updated=document.createElement('div')
  updated.innerHTML=lab(snapshot)
  $('shockValue').textContent=shock+'%'
  slider.setAttribute('aria-valuetext',shock+'%')
- $('analysis').innerHTML=updated.querySelector('#analysis').innerHTML
+ const limitsOpen=$('scenario-limits').open
+ $('analysis').replaceChildren(...updated.querySelector('#analysis').childNodes)
+ $('scenario-limits').open=limitsOpen
 }
 function moveMonth(n){
  const date=new Date(month+'-01T00:00Z')
@@ -98,12 +128,13 @@ function calendar(current){
  const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=>'<small>'+day+'</small>').join('')
  return '<section><div class="line calendar-controls"><button type="button" id="previousMonth" aria-label="Previous month" onclick="moveMonth(-1)">'+navigationIcon('m14 6-6 6 6 6')+'</button>'+
   '<strong>'+month+'</strong><button type="button" id="nextMonth" aria-label="Next month" onclick="moveMonth(1)">'+navigationIcon('m10 6 6 6-6 6')+'</button></div>'+
-  '<div class="month">'+weekdays+cells+'</div><div class="action-row"><button onclick="downloadPlan(true)">Export ICS</button><button onclick="downloadPlan(false)">Export CSV</button></div></section>'+
-  '<section><h2>Transfer schedule</h2><p class="data-facts">'+esc(schedule.route)+'</p>'+
-  schedule.rows.map((row,i)=>{
+  '<div class="month">'+weekdays+cells+'</div></section>'+
+  disclosure('calendar-transfers','Transfer schedule','<p class="data-facts">'+esc(schedule.route)+'</p>'+
+   schedule.rows.map((row,i)=>{
    const amount=Number.isFinite(row.gross)?'Gross '+schedule.ccy+' '+money(row.gross):'Net credit '+schedule.ccy+' '+money(row.net)
    return milestone('Transfer '+(i+1)+' · '+esc(row.date),'Pay ¥'+money(row.pay)+' · '+amount+(row.credit?' · Estimated school credit '+esc(row.credit):''))
-  }).join('')+'</section>'
+  }).join(''))+
+  disclosure('calendar-exports','Export schedule','<div class="action-row"><button onclick="downloadPlan(true)">Export ICS</button><button onclick="downloadPlan(false)">Export CSV</button></div>')
 }
 function downloadPlan(ics){
  const schedule=calendarSchedule(snapshot?.p,snapshot?.v)
@@ -124,7 +155,16 @@ function calendarSchedule(p,v){
  const rows=v.rows.map(row=>({...row,net:row.net??(Number.isFinite(v.q?.d)?row.gross-v.q.d:null)}))
  return {route:v.q?.name,ccy:currency(),start:v.start,due:p.due,prepare:shift(v.start,-1,closures),closures,rows}
 }
+let renderedTask
 window.refreshStudio=()=>{
+ const opened=renderedTask===s&&document.body.dataset.page===page
+  ? [...panel.querySelectorAll('.workspace-details[open]')].map(details=>details.id)
+  : []
+ renderedTask=s
+ renderWorkspace()
+ for(const id of opened){const details=$(id);if(details instanceof HTMLDetailsElement)details.open=true}
+}
+function renderWorkspace(){
  document.body.dataset.page=page
  chrome6()
  if(window.coreView?.())return
@@ -134,8 +174,15 @@ window.refreshStudio=()=>{
   return
  }
  if(page==='portfolio'){
-  const tasks=book.list.map((task,index)=>'<section><h2>'+esc(task.name)+'</h2>'+esc(task.data.due)+' · '+(task.data.budget?'CNY budget '+esc(task.data.b):currency(task.data)+' invoice '+esc(task.data.amount))+track(task.data.checks.filter(Boolean).length*20)+'<button onclick="loadTask('+index+');go(\'home\')">Open</button> <button class="soft" onclick="removeTask('+index+')">Delete</button></section>').join('')
-  panel.innerHTML='<section class="action-row">'+button5('Add demo payment','demo7()',true)+'</section>'+tasks
+  const tasks=book.list.map((task,index)=>{
+   const data=task.data,ledger=data.ledger
+   const status=ledger?totals(ledger).gap<=0?'Fully credited':'Tracking in progress':'Plan not confirmed'
+   const amount=data.budget?'CNY '+esc(data.b):currency(data)+' '+esc(data.amount)
+   return '<article class="workspace-row context-region"><div><h2 data-verbatim>'+esc(task.name)+'</h2><p class="data-facts">'+amount+' · '+esc(ledger?.due||data.due)+' · '+status+'</p></div>'+
+    '<div class="action-row">'+button5('Open','loadTask('+index+');go("home")',true)+
+    (book.list.length>1?button5('Delete','removeTask('+index+')',true,true):'')+'</div></article>'
+  }).join('')
+  panel.innerHTML=tasks+disclosure('portfolio-demo','Demo payments',button5('Add demo payment','demo7()',true))
   return
  }
  panel.innerHTML=['compare','folder'].includes(page)?'':snapshot?.v?({home,lab,calendar}[page])(snapshot):'<section><h2>Review payment settings</h2>'+esc($('result').querySelector('h1')?.textContent||$('result').textContent)+'<p><button onclick="go(\'compare\')">Check routes and constraints →</button></p></section>'

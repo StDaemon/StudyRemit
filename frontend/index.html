@@ -51,7 +51,6 @@
       <span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="m5 7 4 4 4-4"/></svg></span>
     </button>
     <aside id="paymentDetails">
-      <h2>Payment details</h2>
       <form id="inputs"></form>
       <p id="storage"></p>
     </aside>
@@ -60,27 +59,31 @@
       <div id="payment-next" hidden></div>
       <div id="result" aria-live="polite"></div>
       <section>
-        <h2>Demo payment reference</h2>
-        <dl class="demo-recipient">
-          <div><dt>Recipient</dt><dd>Northlake University</dd></div>
-          <div><dt>Bank</dt><dd>Demo Bank</dd></div>
-          <div><dt>BIC</dt><dd>DEMOUS00</dd></div>
-          <div><dt>Account</dt><dd>•••• 0042</dd></div>
-        </dl>
-        <label>Payment reference<input id="refcode" value="NLU-0042 / SPRING 2027" maxlength="80"></label>
-        <label><input type="checkbox" id="verified">I checked the reference against the demo invoice</label>
-        <div class="action-row">
-          <button id="copy" class="primary" type="button">Copy reference</button>
-          <button class="soft" type="button" onclick="go('vault')">Recipient vault</button>
-          <button class="soft" type="button" onclick="go('guide')">Bank branch checklist</button>
-        </div>
-        <p id="msg" role="status"></p>
-      </section>
-      <section>
         <h2>Documents and confirmations</h2>
         <progress id="bar" aria-label="Checklist progress"></progress>
         <div id="tasks"></div>
         <p id="status" role="status"></p>
+      </section>
+      <section>
+        <details class="workspace-details">
+          <summary>Demo payment reference</summary>
+          <div class="details-content">
+            <dl class="demo-recipient">
+              <div><dt>Recipient</dt><dd>Northlake University</dd></div>
+              <div><dt>Bank</dt><dd>Demo Bank</dd></div>
+              <div><dt>BIC</dt><dd>DEMOUS00</dd></div>
+              <div><dt>Account</dt><dd>•••• 0042</dd></div>
+            </dl>
+            <label>Payment reference<input id="refcode" value="NLU-0042 / SPRING 2027" maxlength="80"></label>
+            <label><input type="checkbox" id="verified">I checked the reference against the demo invoice</label>
+            <div class="action-row">
+              <button id="copy" class="primary" type="button">Copy reference</button>
+              <button class="soft" type="button" onclick="go('vault')">Recipient vault</button>
+              <button class="soft" type="button" onclick="go('guide')">Bank branch checklist</button>
+            </div>
+            <p id="msg" role="status"></p>
+          </div>
+        </details>
       </section>
     </div>
   </main>

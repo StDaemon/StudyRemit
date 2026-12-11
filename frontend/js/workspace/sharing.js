@@ -26,11 +26,10 @@ function connections(){
   '<button onclick="downloadPlan(true)">Export ICS</button></div>':'<p class="muted">Select an eligible payment plan first.</p>'
  const files='<div class="action-row">'+(date?'<button onclick="downloadPlan(false)">Export CSV</button>':'')+
   '<button onclick="backup()">Export JSON</button></div><label>Restore tasks from JSON<input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>Exports are unencrypted.</small>'
- return '<div class="pair">'+
-  mini('Workspace files',files)+
-  mini('Calendar export',schedule)+
-  mini('Email draft','<pre data-verbatim>'+esc(plan)+'</pre><a class="action" href="mailto:?subject='+enc(cn7?'StudyRemit 缴费方案':'StudyRemit payment plan')+'&body='+enc(plan)+'">Open email app</a>')+
-  mini('Reference rate', '<p class="muted">Frankfurter · '+currency()+'/CNY</p><button class="primary" onclick="fetchRate()">Fetch rate</button><div id="fx" role="status"></div>')+'</div>'
+ return mini('Workspace files',files)+
+  disclosure('files-calendar','Calendar export',schedule)+
+  disclosure('files-email','Email draft','<pre data-verbatim>'+esc(plan)+'</pre><a class="action" href="mailto:?subject='+enc(cn7?'StudyRemit 缴费方案':'StudyRemit payment plan')+'&body='+enc(plan)+'">Open email app</a>')+
+  disclosure('files-rate','Reference rate','<p class="data-facts">Frankfurter · '+currency()+'/CNY</p><button class="primary" onclick="fetchRate()">Fetch rate</button><div id="fx" role="status"></div>')
 }
 async function fetchRate(){
  let e=$('fx');e.textContent='Fetching rate…'
@@ -51,11 +50,12 @@ function team(cards){
   const comments=c.comments.map(m=>milestone('<span data-verbatim>'+esc(m.author)+'</span> · '+esc(m.created)+' UTC','<span data-verbatim>'+esc(m.body)+'</span>')).join('')
   const revoke=c.owner===user.name?
    '<button class="soft contextual" onclick="if(confirm(\'Remove this snapshot and its comments? Recipients may keep copies.\'))action(\'revoke\',{id:'+c.id+'})">Revoke</button>':''
-  return '<article class="context-region"><div class="line"><h3 data-verbatim>'+esc(c.owner)+' → '+esc(c.recipient)+'</h3><small>'+esc(c.created)+' UTC</small></div>'+
+  const label='<span data-verbatim>'+esc(c.owner)+' → '+esc(c.recipient)+'</span> · '+esc(c.created)+' UTC · '+(c.decision?esc(c.decision.status):'Waiting for review')
+  return '<article class="context-region">'+disclosure('family-thread-'+c.id,label,
    '<pre data-verbatim>'+esc(c.summary)+'</pre>'+reviewUI(c)+comments+
    '<label>Comment<input maxlength="600" id="reply'+c.id+'"></label><div class="action-row">'+
-   '<button onclick="action(\'reply\',{id:'+c.id+',note:$(\'reply'+c.id+'\').value})">Post comment</button>'+revoke+'</div></article>'
+   '<button onclick="action(\'reply\',{id:'+c.id+',note:$(\'reply'+c.id+'\').value})">Post comment</button>'+revoke+'</div>')+'</article>'
  }).join('')
- return mini('Share for review',form)+'<section><div class="line"><h2>Shared snapshots</h2><button class="soft" onclick="refreshStudio()">Refresh</button></div>'+
-  (threads||'<p class="muted">No snapshots yet.</p>')+'</section>'
+ return '<section><div class="line"><h2>Shared snapshots</h2>'+button5('New snapshot','revealSection("family-share","target")')+'</div>'+
+  (threads||'<p>No snapshots yet.</p>')+'</section>'+disclosure('family-share','Share for review',form)
 }

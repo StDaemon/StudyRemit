@@ -58,7 +58,7 @@ function admin(j){
  const filter='<label>Filter accounts<input type="search" oninput="for(let r of document.querySelectorAll(\'#accounts tr\'))r.hidden=!r.cells[0].textContent.toLowerCase().includes(this.value.toLowerCase())"></label>'
  const events=table5(['Account','UTC','Action'],j.audit.map(x=>['<span data-verbatim>'+esc(x.actor)+'</span>',esc(x.created),esc(x.action)]))
  return mini('Accounts',filter+'<div class="scroll"><table><thead><tr><th>Account</th><th>Tasks</th><th>Access</th><th></th></tr></thead><tbody id="accounts">'+accounts+'</tbody></table></div>')+
-  mini('Activity log',events)+mini('Database integrity','<strong>'+(j.integrity==='ok'?'Passed':esc(j.integrity))+'</strong>')
+  disclosure('admin-log','Activity log',events)+disclosure('admin-integrity','Database integrity','<strong>'+(j.integrity==='ok'?'Passed':esc(j.integrity))+'</strong>')
 }
 function accountSettings(){
  const options=settingsDestinations.filter(([key])=>pages[key]).map(([key,label,icon])=>`<li>
@@ -78,7 +78,7 @@ async function security7(revoke=false){
   const state=await request(revoke?'endOthers':'security')
   if(id!==viewId||page!=='security7'||!ready)return
   panel.innerHTML=mini('Sessions','<strong>'+state.count+' active sessions</strong>'+button5('Sign out other sessions','security7(true)')+button5('Enable browser notifications','enableAlerts()',true))+
-   mini('Recent activity',table5(['UTC','Action'],state.events.map(event=>[esc(event.created),esc(event.action)])))
+   disclosure('security-activity','Recent activity',table5(['UTC','Action'],state.events.map(event=>[esc(event.created),esc(event.action)])))
  }catch(error){if(id===viewId&&page==='security7')panel.textContent=error.message}
 }
 window.extraView=()=>{
@@ -87,8 +87,13 @@ window.extraView=()=>{
  if(page==='security7'){security7();return true}
  if(page==='links'){panel.innerHTML=connections();return true}
  if(!['team','admin'].includes(page))return false
+ const openThreads=[...panel.querySelectorAll('details[id^="family-thread-"][open]')].map(detail=>detail.id)
  let op=page==='team'?'inbox':'admin';panel.textContent='Loading…'
- request(op).then(j=>{if(id===viewId&&page===currentPage)panel.innerHTML=op==='admin'?admin(j):team(j.cards)}).catch(e=>{if(id===viewId&&page===currentPage)panel.textContent=e.message})
+ request(op).then(j=>{
+  if(id!==viewId||page!==currentPage)return
+  panel.innerHTML=op==='admin'?admin(j):team(j.cards)
+  for(const key of openThreads){const thread=$(key);if(thread)thread.open=true}
+ }).catch(e=>{if(id===viewId&&page===currentPage)panel.textContent=e.message})
  return true
 }
 async function start(){

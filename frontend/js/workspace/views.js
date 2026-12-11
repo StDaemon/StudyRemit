@@ -5,16 +5,16 @@ const groups6=[
   ['home','Overview','M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z'],
   ['portfolio','All payments','M3 6h18v14H3z M7 6V3h10v3 M3 11h18'],
   ['ledger','Settlement','M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6M9 12h6M9 16h3'],
-  ['budgets','Budgets','M4 5h15v4M4 5v15h17V9H4M21 13h-6v4h6'],
-  ['calendar','Calendar','M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3']
+  ['calendar','Calendar','M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3'],
+  ['budgets','Budgets','M4 5h15v4M4 5v15h17V9H4M21 13h-6v4h6']
  ],'M4 6h16v13H4zM4 10h16m-12 5h3'],
  ['Rates and quotes',[
-  ['insight7','FX purchase report','M3 20V4M3 20H21M6 15l5-7 4 4 6-8'],
-  ['markets','Exchange rates','M3 18l5-7 5 4 8-11M15 4h6v6'],
   ['compare','Compare routes','M3 7h17l-4-4M21 17H4l4 4'],
   ['rates','Quotes','M4 3h16v18H4zM8 8h8M8 12h8M8 16h4'],
   ['portals','Portal totals','M4 5h16v14H4zM4 9h16M8 14h7'],
-  ['lab','Scenario comparison','M3 8h5m4 0h9M3 16h9m4 0h5M8 5h4v6H8zM12 13h4v6h-4z']
+  ['markets','Exchange rates','M3 18l5-7 5 4 8-11M15 4h6v6'],
+  ['lab','Scenario comparison','M3 8h5m4 0h9M3 16h9m4 0h5M8 5h4v6H8zM12 13h4v6h-4z'],
+  ['insight7','FX purchase report','M3 20V4M3 20H21M6 15l5-7 4 4 6-8']
  ],'M3 8h18l-4-4M21 16H3l4 4'],
  ['People and records',[
   ['team','Family review','M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21v-2a6 6 0 0 1 12 0v2M16 5a4 4 0 0 1 0 7m1 3q5 1 5 6'],
@@ -46,7 +46,7 @@ function chrome6(){
   <h1 tabindex="-1">${titles6[page]}</h1>
   ${options.length ? `<div class="picker">
    <select aria-label="Payment task" onchange="loadTask(this.value)">${options.join('')}</select>
-   <button type="button" class="primary" onclick="addTask()">${navigationIcon('M12 5v14M5 12h14')}<span>New payment</span></button>
+   <button type="button" class="${['home','portfolio'].includes(page)?'primary':'soft'}" onclick="addTask()">${navigationIcon('M12 5v14M5 12h14')}<span>New payment</span></button>
   </div>` : ''}
  </div>`
  renderPaymentNext()
@@ -95,6 +95,8 @@ function renderPaymentNext(){
 }
 function openPaymentDetails(label){
  document.querySelector('.compare-inputs-toggle').setAttribute('aria-expanded','true')
+ const advanced=$(label).closest('details')
+ if(advanced)advanced.open=true
  $(label).querySelector('input').focus()
 }
 function addTask(){
@@ -160,8 +162,11 @@ function updateAlertCount(){
 }
 async function readAlert6(i){try{let a=activeAlerts6()[i];await request('readAlert',{watch:a.watch,stamp:a.stamp});await pull5();refreshStudio()}catch(e){notify(e.message)}}
 function alertsPage6(){
- let a=activeAlerts6(),items=book.list.flatMap((t,i)=>(t.data.watches||[]).map(w=>[esc(t.name),esc(w.bank),esc(w.c),esc(w.side+' or equal to '+w.target),button5('Manage','loadTask('+i+');go("markets")',true)]))
- return mini('Rate alerts',button5('Set a target','go("markets")')+button5('Enable browser notifications','enableAlerts()',true)+''+table5(['Payment','Source','Currency','Target',''],items))+mini('Triggered alerts',a.map((x,i)=>milestone(esc(x.w.bank)+' · CNY '+moneyRate6(x.rate)+' / '+esc(x.w.c),esc(book.list[x.w.i].name)+' · '+esc(x.stamp)+' '+(x.opened?'Read':button5('Mark read','readAlert6('+i+')')))).join('')||'No alerts triggered.')
+ const alerts=activeAlerts6()
+ const items=book.list.flatMap((t,i)=>(t.data.watches||[]).map(w=>[esc(t.name),esc(w.bank),esc(w.c),esc(w.side+' or equal to '+w.target),button5('Manage','loadTask('+i+');go("markets");revealSection("market-history","targetRate")',true)]))
+ return '<section><div class="line"><h2>Triggered alerts</h2>'+button5('Set a target','go("markets");revealSection("market-history","targetRate")')+'</div>'+
+  (alerts.map((x,i)=>milestone(esc(x.w.bank)+' · CNY '+moneyRate6(x.rate)+' / '+esc(x.w.c),esc(book.list[x.w.i].name)+' · '+esc(x.stamp)+' '+(x.opened?'Read':button5('Mark read','readAlert6('+i+')')))).join('')||'<p>No alerts triggered.</p>')+'</section>'+
+  disclosure('alert-targets','Rate alerts',(items.length?table5(['Payment','Source','Currency','Target',''],items):'<p>No alert targets yet.</p>')+button5('Enable browser notifications','enableAlerts()',true))
 }
 const moneyRate6=x=>Number(x).toFixed(4)
 function overview6(){
@@ -176,14 +181,15 @@ function overview6(){
  let metrics='<div class="tiles">'+tile('Credit deadline',esc(schedule?.due||s.due),'')+tile('Expected final credit',esc(schedule?.rows.at(-1).credit||'—'),'')+tile('All-in CNY / '+c,net>0?moneyRate6(cost/net):'—','')+'</div>'
  let progress=l?Math.min(100,100*t.posted/l.goal):covered?100:0
  let steps=l?l.rows.slice(0,5).map((r,i)=>'<li><span>'+esc(r.date)+'</span><b>Transfer '+(i+1)+'</b><small>'+esc(stages[r.stage])+'</small></li>').join(''):v?[[shift(v.start,-1,snapshot.p.h),'Prepare documents'],[v.start,'Start transfers'],[v.rows.at(-1).credit,'Confirm school credit']].map(([d,n])=>'<li><span>'+d+'</span><b>'+n+'</b></li>').join(''):''
- let side=mini('Payment progress','<div class="progress6"><strong>'+Math.round(progress)+'%</strong>'+(l?'<span>'+c+' '+money(t.posted)+' credited · '+esc(l.route)+'</span>':'')+'</div>'+track(progress)+'<ol class="timeline6">'+steps+'</ol>'+button5('View settlement','go("ledger")',true))
- let routes=snapshot?.ok||[]
- return hero+metrics+'<div class="pair"><section id="overviewFx6"></section>'+side+'</div>'+mini('Route comparison',decision6(routes))
+ let status=l||covered?mini('Payment progress','<div class="progress6"><strong>'+Math.round(progress)+'%</strong>'+(l?'<span>'+c+' '+money(t.posted)+' credited</span>':'')+'</div>'+track(progress)):''
+ return hero+metrics+status+
+  (steps?disclosure('overview-milestones','Upcoming milestones','<ol class="timeline6">'+steps+'</ol>'):'')+
+  disclosure('overview-reference','Reference rate','<div id="overviewFx6"></div>')
 }
 function updateOverviewMarket6(){
  let e=$('overviewFx6');if(!e)return
  let c=currency(),f=marketData.feeds.History,rows=(f?.data||[]).filter(x=>x.c===c).sort((a,b)=>a.date.localeCompare(b.date)).slice(-30),last=rows.at(-1)
- e.innerHTML='<div class="line"><h2>Reference rate</h2><small>CNY / '+c+'</small></div>'
+ e.innerHTML='<p class="data-facts">CNY / '+c+'</p>'
  if(last){let delta=100*(last.rate/rows[0].rate-1)
  e.innerHTML+='<strong>'+moneyRate6(last.rate)+'</strong> <span class="pill">'+(delta>0?'+':'')+delta.toFixed(2)+'%</span><p class="data-facts">Frankfurter · '+esc(last.date)+(freshFeed(f)?'':' · stale')+'</p>'+plot6(rows)}
  else e.innerHTML+='<p>No dated reference rates.</p>'
@@ -209,18 +215,31 @@ function schoolForm6(i=-1){
 }
 async function deleteSchool6(id){if(!confirm('Remove this saved school? Existing payment tasks stay unchanged.'))return;try{schools6=await request('deleteSchool',{id});refreshStudio()}catch(e){notify(e.message)}}
 function schoolView6(){
- return '<section>'+field('filter6','School or currency','','search','oninput="filterSchools6()"')+button5('Add school','schoolForm6()')+'</section><div id="schoolsGrid6">'+allSchools6().map((x,i)=>'<section data-index="'+esc(x.name+' '+x.currency)+'"><h2>'+esc(x.name)+'</h2>'+link(x.url,'Payment instructions')+select('dest6'+i,'Invoice currency',currencies,x.currency)+button5('Create payment','useSchool6('+i+')')+button5(x.id?'Edit':'Save a copy','schoolForm6('+i+')',true,true)+(x.id?button5('Delete','deleteSchool6('+x.id+')',true,true):'')+'</section>').join('')+'</div>'
+ const rows=allSchools6().map((x,i)=>'<section data-index="'+esc(x.name+' '+x.currency)+'"><div class="workspace-row"><div><h2 data-verbatim>'+esc(x.name)+'</h2><span class="data-facts">'+esc(x.currency)+'</span></div>'+
+  button5('Create payment','useSchool6('+i+')')+'</div>'+
+  disclosure('school-details-'+i,'School details',link(x.url,'Payment instructions')+select('dest6'+i,'Invoice currency',currencies,x.currency)+
+   '<div class="action-row">'+button5(x.id?'Edit':'Save a copy','schoolForm6('+i+')',true)+
+   (x.id?button5('Delete','deleteSchool6('+x.id+')',true,true):'')+'</div>')+'</section>')
+ return '<section><div class="line">'+field('filter6','School or currency','','search','oninput="filterSchools6()"')+button5('Add school','schoolForm6()')+'</div></section>'+
+  '<div id="schoolsGrid6">'+rows.join('')+'</div><p id="schoolsEmpty6" hidden>No matching schools.</p>'
 }
-function filterSchools6(){for(let e of $('schoolsGrid6').children)e.hidden=!e.dataset.index.toLowerCase().includes(val('filter6').toLowerCase())}
+function filterSchools6(){
+ const query=val('filter6').toLowerCase(),rows=[...$('schoolsGrid6').children]
+ for(const row of rows)row.hidden=!row.dataset.index.toLowerCase().includes(query)
+ $('schoolsEmpty6').hidden=rows.some(row=>!row.hidden)
+}
 function budgetChart6(){
  let b=s.planBudget;if(!b)return ''
  let parts=[['Tuition',b.tuition,'allocation-tuition'],['Living expenses',b.monthly*b.months,'allocation-living'],['Other',b.extra,'allocation-other']],sum=parts.reduce((a,x)=>a+x[1],0)
- return mini('Planned allocation','<div class="stack6" aria-hidden="true">'+parts.map(([,v,k])=>'<i class="'+k+'" style="width:'+100*v/(sum||1)+'%"></i>').join('')+'</div><div class="line">'+parts.map(([n,v,k])=>'<span><i class="dot6 '+k+'"></i>'+n+'　<b>¥'+money(v)+'</b></span>').join('')+'</div>')
+ return disclosure('budget-allocation','Planned allocation','<div class="stack6" aria-hidden="true">'+parts.map(([,v,k])=>'<i class="'+k+'" style="width:'+100*v/(sum||1)+'%"></i>').join('')+'</div><div class="line">'+parts.map(([n,v,k])=>'<span><i class="dot6 '+k+'"></i>'+n+'　<b>¥'+money(v)+'</b></span>').join('')+'</div>')
 }
 function ledgerHead6(){
  let l=s.ledger;if(!l)return ''
  let counts=stages.map((_,i)=>l.rows.filter(x=>x.stage===i).length)
- return mini('Transfer status','<div class="stages6">'+stages.map((n,i)=>'<div><small>'+esc(n)+'</small><strong>'+counts[i]+'</strong></div>').join('')+'</div>'+button5('Export reconciliation CSV','exportLedger6()',true)+button5('Receipts ↓',"document.getElementById('upload5').scrollIntoView({block:'center'})",true))
+ const t=totals(l)
+ return disclosure('ledger-reconcile','Reconciliation','<div class="tiles">'+
+  tile('Spending variance · CNY',money(t.delta))+tile('Added fees · CNY',t.fees===null?'Undisclosed':money(t.fees),feeVarianceText(t.feeDelta))+'</div>'+
+  '<div class="stages6">'+stages.map((n,i)=>'<div><small>'+esc(n)+'</small><strong>'+counts[i]+'</strong></div>').join('')+'</div>'+button5('Export reconciliation CSV','exportLedger6()',true))
 }
 function exportLedger6(){
  const amount=value=>Number.isFinite(value)?moneyRaw(value):''
@@ -235,12 +254,12 @@ function exportLedger6(){
 function decorateLedger6(){
  if(!s.ledger)return
  s.ledger.rows.forEach((r,i)=>{
- let section=$('stage'+i).closest('section');section.classList.add('transfer6')
+ const details=$('stage'+i).closest('details').querySelector('.details-content')
  if(r.stage){
   const feeVariance=Number.isFinite(r.charges)&&Number.isFinite(r.fee)?r.charges-r.fee:null
-  section.querySelector('h2').insertAdjacentHTML('afterend','<div class="delta6">Spending variance ¥'+money(r.spent-r.pay)+'　·　'+feeVarianceText(feeVariance)+'</div>')
+  details.insertAdjacentHTML('afterbegin','<div class="delta6">Spending variance ¥'+money(r.spent-r.pay)+'　·　'+feeVarianceText(feeVariance)+'</div>')
  }
- if(r.file){let f=fileList.find(x=>x.id===r.file);section.insertAdjacentHTML('beforeend',f?button5('Download linked receipt · '+f.filename,"fileOp('download','"+f.id+"')",true):'<p class="warn">Linked file unavailable. Select a replacement.</p>')}
+ if(r.file){let f=fileList.find(x=>x.id===r.file);details.insertAdjacentHTML('beforeend',f?button5('Download linked receipt · '+f.filename,"fileOp('download','"+f.id+"')",true):'<p class="warn">Linked file unavailable. Select a replacement.</p>')}
  let sync=()=>{let n=stages.indexOf($('stage'+i).value);$('spent'+i).disabled=$('fees'+i).disabled=n===0;$('net'+i).disabled=n!==3}
  $('stage'+i).onchange=sync;sync()
  })
