@@ -4,13 +4,22 @@ async function restore(file){if(!file||file.size>450000)return notify('Choose a 
  try{let b=JSON.parse(await file.text());if(!confirm('Replace all your tasks with this backup? Export your current data first.'))return
  await flush();if(busy||dirty)throw Error('Finish saving before importing')
  let r=await request('save',{book:b,rev:user.rev});user.rev=r.rev;location.reload()}catch(e){notify(e.message)}}
-function summary(){let v=snapshot?.v;if(cn7)return v?'StudyRemit 模拟 · '+book.list[book.id].name+'\n'+v.q.name+' · CNY '+money(v.cost)+' → '+currency()+' '+money(v.net)+'\n'+v.rows.length+' 笔汇款 · 启动 '+v.start+' · 预计到账 '+v.rows.at(-1).credit+' · 截止 '+s.due+'\n请核实汇率和截止日期。':'暂无合格方案，请核对缴费条件。';return v?'StudyRemit simulation · '+book.list[book.id].name+'\n'+v.q.name+' · CNY '+money(v.cost)+' → '+currency()+' '+money(v.net)+'\n'+v.rows.length+' transfers · start '+v.start+' · expected credit '+v.rows.at(-1).credit+' · due '+s.due+'\nPlanning only. Verify rates and deadlines.':'No eligible plan. Please review the payment constraints.'}
+function summary(schedule){
+ if(!schedule)return cn7?'暂无合格方案，请核对缴费条件。':'No eligible plan. Please review the payment constraints.'
+ const {route,ccy,rows,start,due}=schedule
+ const amount='CNY '+money(rows.reduce((sum,row)=>sum+row.pay,0))+' → '+ccy+' '+money(rows.reduce((sum,row)=>sum+row.net,0))
+ const title=(cn7?'StudyRemit 缴费计划':'StudyRemit payment plan')+' · '+book.list[book.id].name
+ const credit=rows.at(-1).credit||'—'
+ const dates=cn7?rows.length+' 笔汇款 · 启动 '+start+' · 预计到账 '+credit:rows.length+' transfers · start '+start+' · expected credit '+credit
+ return [title,route+' · '+amount,dates+(due?(cn7?' · 截止 ':' · due ')+due:''),cn7?'请核实报价和截止日期。':'Verify the quote and deadline.'].join('\n')
+}
 
 function connections(){
- const date=snapshot?.v?.start,enc=encodeURIComponent
+ const paymentSchedule=calendarSchedule(snapshot?.p,snapshot?.v)
+ const date=paymentSchedule?.start,enc=encodeURIComponent
  const next=date?iso(new Date(Date.parse(date)+86400000)):''
  const title=enc(cn7?'核对学费汇款':'Review tuition transfer')
- const plan=summary()
+ const plan=summary(paymentSchedule)
  const schedule=date?
   '<div class="action-row"><a class="action" target="_blank" rel="noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+title+'&dates='+date.replace(/-/g,'')+'/'+next.replace(/-/g,'')+'">Google Calendar</a>'+
   '<a class="action" target="_blank" rel="noreferrer" href="https://outlook.live.com/calendar/0/deeplink/compose?subject='+title+'&startdt='+date+'&enddt='+next+'&allday=true">Outlook</a>'+
@@ -27,7 +36,7 @@ async function fetchRate(){
  let e=$('fx');e.textContent='Fetching rate…'
  try{let r=await fetch('https://api.frankfurter.dev/v2/rates?base='+currency()+'&quotes=CNY',{signal:AbortSignal.timeout(10000),credentials:'omit'});if(!r.ok)throw Error()
  let [x]=await r.json();if(x.base!==currency()||x.quote!=='CNY'||!(Number(x.rate)>0)||!/^\d{4}-\d\d-\d\d$/.test(x.date))throw Error()
- const compared=s.advanced?(snapshot?.ok||[]).map(a=>a.q):quotes
+ const compared=s.advanced?(snapshot?.ok||[]).filter(a=>!a.exactPortal).map(a=>a.q):quotes
  e.innerHTML='<strong>1 '+currency()+' = '+Number(x.rate).toFixed(4)+' CNY</strong><small>'+esc(x.date)+'</small>'+
   (compared.length?table5(['Provider','Rate difference'],compared.map(q=>[esc(q.name),((q.r/10000/x.rate-1)*100).toFixed(2)+'%'])):'')+
   '<p class="muted">Reference only. Fees and quote dates may differ.</p>'

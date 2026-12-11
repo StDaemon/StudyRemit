@@ -21,10 +21,11 @@ const schools5=[
  ['NYU Shanghai','USD','https://shanghai.nyu.edu/page/payment-methods']
 ]
 const trackers=[['Flywire tracking help','https://help.flywire.com/hc/en-us/articles/19578664855069-How-can-I-access-my-tracking-page'],['Convera tracking','https://students.convera.com/#!/tracking'],['Wise transfer status','https://wise.com/help/articles/2452305/how-do-i-check-my-transfers-status']]
-function create5(name,c,url='',school='',template=''){
+function create5(name,c,url='',school='',template='',invoice={}){
  assertP(book.list.length<100&&name.trim(),'Enter a task name and stay below 100 tasks')
- const data={...clone(defaults),ccy:c,advanced:true,examples:false,schoolKey:school,schoolURL:url,pattern:template,today:today5(),due:iso(new Date(Date.now()+30*86400000)),split:false,amount:0,single:0,daily:0}
- book.list.push({name:name.trim().slice(0,70),data});loadTask(book.list.length-1);go('compare');notify('Enter the invoice, verified limits and deadline, then import a quote in Exchange rates.')
+ const {due=iso(new Date(Date.now()+30*86400000)),budget=false,amount=0,b=defaults.b}=invoice
+ const data={...clone(defaults),ccy:c,advanced:true,examples:false,schoolKey:school,schoolURL:url,pattern:template,today:today5(),due,split:false,budget,amount,b,single:0,daily:0}
+ book.list.push({name:name.trim().slice(0,70),data});loadTask(book.list.length-1);go('compare')
 }
 function schoolList(){return [...schools5,...(s.templates||[]),...book.list.filter((_,i)=>i!==book.id).flatMap(x=>x.data.templates||[])]}
 function fromSchool(i){let [name,c,url,t]=schoolList()[i];create5(name,val('dest'+i),url,name,t)}
@@ -127,22 +128,55 @@ async function drawHistory(){
 }
 const stages=['Pending payment','Sent','Provider confirmed','Recipient posted']
 function freezePlan(){
- let v=snapshot?.v;if(!v)return notify('Select an eligible plan first')
- if(s.ledger&&!confirm('Replace this tracking baseline and remove its progress records? Uploaded files stay in the account library.'))return
- s.ledger={route:v.q.name,created:new Date().toISOString(),goal:s.budget?v.net:amount5(s.amount)-amount5(s.paid),initial:s.budget?0:amount5(s.paid),budget:s.budget,rows:v.rows.map(a=>({date:a.date,credit:a.credit,pay:a.pay,net:a.net??a.gross-v.q.d,fee:a.fee??v.q.f,stage:0,log:[]}))}
- save();refreshStudio()
+ const v=snapshot?.v
+ if(!v?.rows?.length){notify('Select an eligible plan first');return false}
+ if(!s.budget&&typeof isCMU72==='function'&&isCMU72(s)&&!v.exactPortal){
+  notify('Use an official Flywire quote to track CMU tuition.')
+  return false
+ }
+ if(v.exactPortal&&!selectedCMURouteCurrent73(v,s)){
+  notify('This quote no longer matches the payment or has expired. Recheck the official quote.')
+  return false
+ }
+ if(s.ledger&&!confirm('Replace this tracking baseline and remove its progress records? Uploaded files stay in the account library.'))return false
+ const initial=s.budget?0:amount5(s.paid),plan=snapshot.p
+ const closures=Array.isArray(plan?.h)?[...plan.h]:[]
+ const send=v.start||v.rows[0].date
+ s.ledger={
+  route:v.q.name,created:new Date().toISOString(),goal:s.budget?v.net:amount5(s.amount)-initial,
+  initial,budget:s.budget,ccy:currency(),due:plan?.due||s.due,closures,
+  prepare:send?shift(send,-1,closures):'',source:v.portalQuote?.url||s.schoolURL||s.guide?.url||'',
+  ...(v.portalQuote?{portalQuote:{...v.portalQuote}}:{}),
+  rows:v.rows.map(row=>({
+   date:row.date,arrive:row.arrive,credit:row.credit,pay:row.pay,gross:row.gross,
+   net:row.net??row.gross-v.q.d,fee:row.fee===undefined?(v.q.f??null):row.fee,stage:0,log:[]
+  }))
+ }
+ save()
+ return true
+}
+function startTrackingPlan(){
+ if(freezePlan())navigateWorkspace('ledger')
 }
 function totals(l){
- let sum=fn=>l.rows.reduce((a,r)=>a+fn(r),0)
- let posted=sum(r=>r.stage===3?r.actual:0),spent=sum(r=>r.stage>=1?r.spent:0),fees=sum(r=>r.stage>=1?r.charges:0),paidPlan=sum(r=>r.stage>=1?r.pay:0),feePlan=sum(r=>r.stage>=1?r.fee:0)
- return {posted,spent,fees,delta:spent-paidPlan,feeDelta:fees-feePlan,gap:l.goal-posted}
+ const sent=l.rows.filter(row=>row.stage>=1)
+ const posted=l.rows.reduce((sum,row)=>sum+(row.stage===3?row.actual:0),0)
+ const spent=sent.reduce((sum,row)=>sum+row.spent,0)
+ const paidPlan=sent.reduce((sum,row)=>sum+row.pay,0)
+ const fees=sent.every(row=>Number.isFinite(row.charges))?sent.reduce((sum,row)=>sum+row.charges,0):null
+ const feePlan=sent.every(row=>Number.isFinite(row.fee))?sent.reduce((sum,row)=>sum+row.fee,0):null
+ return {posted,spent,fees,delta:spent-paidPlan,feeDelta:fees===null||feePlan===null?null:fees-feePlan,gap:l.goal-posted}
+}
+function feeVarianceText(variance){
+ return variance===null?'Fee variance unavailable':'Fee variance ¥'+money(variance)
 }
 function record5(i){
  try{
  let r=s.ledger.rows[i],stage=stages.indexOf(val('stage'+i)),date=val('actualDate'+i)
  assertP(stage>=0&&date&&/^\d{4}-\d\d-\d\d$/.test(date),'Choose a status and event date')
- let spent=stage?amount5(val('spent'+i)):0,charges=stage?amount5(val('fees'+i)):0,actual=stage===3?amount5(val('net'+i)):0
- assertP(date<=today5()||stage===0,'A completed event cannot be dated in the future');assertP(!stage||spent>0&&charges<=spent,'Enter total spending including added fees. Fees cannot exceed spending.')
+ const reportedFee=stage?val('fees'+i):''
+ const spent=stage?amount5(val('spent'+i)):0,charges=reportedFee===''?null:amount5(reportedFee),actual=stage===3?amount5(val('net'+i)):0
+ assertP(date<=today5()||stage===0,'A completed event cannot be dated in the future');assertP(!stage||spent>0&&(charges===null||charges<=spent),'Enter total spending including added fees. Fees cannot exceed spending.')
  if(stage<r.stage&&!confirm('Correct this status backwards? The change is logged.'))return
  Object.assign(r,{stage,dateActual:date,spent,charges,actual,file:val('file'+i),memo:val('memo'+i)})
  r.log.push({stage,date,spent,charges,actual,at:new Date().toISOString()})
@@ -150,17 +184,30 @@ function record5(i){
  }catch(e){notify(e.message)}
 }
 function applyCredit(){
- let l=s.ledger,t=totals(l);if(l.budget||s.budget)return notify('Only tuition tasks use credited balances')
- if(Number(s.amount)!==l.goal+l.initial)return notify('Invoice changed since tracking started. Reconcile manually before changing the credited balance.')
+ const l=s.ledger
+ if(!l||l.budget||s.budget)return notify('Only tuition tasks use credited balances')
+ let invoice
+ try{invoice=amount5(s.amount)}catch(error){return notify(error.message)}
+ const initial=l.initial??0
+ if(invoice!==l.goal+initial)return notify('Invoice changed since tracking started. Reconcile manually before changing the credited balance.')
  if(!confirm('Set already credited to the original balance plus all recipient-posted entries? This replaces manual edits and recalculates the plan.'))return
- s.paid=(l.initial+t.posted)/100;$('lpaid').querySelector('input').value=s.paid;s.pick='';render()
+ s.paid=(initial+totals(l).posted)/100;$('lpaid').querySelector('input').value=s.paid;s.pick='';render()
 }
 function ledgerPage(){
- let l=s.ledger,c=currency(),html=mini('Payment tracking','<p>Only amounts credited to the recipient count toward the balance.</p>'+button5(l?'Replace tracked plan':'Track selected plan','freezePlan()')+' '+trackers.map(x=>link(x[1],x[0])).join(' · ')+((s.schoolURL||s.guide?.url)?' · '+link(s.schoolURL||s.guide?.url,'Recipient portal'):''))
+ const l=s.ledger,c=l?.ccy||currency(),source=l?.source??(s.schoolURL||s.guide?.url)
+ const portal=l?.portalQuote
+ const links=(portal?trackers.slice(0,1):trackers).map(([name,url])=>link(url,name))
+ if(source)links.push(link(source,'Recipient portal'))
+ const recheck=portal&&l.rows.some(row=>row.stage===0)&&(portal.until===null||portal.until<=Date.now())
+  ?'<p class="warn">Recheck the total in Flywire before paying.</p>':''
+ let html=mini('Payment tracking','<p>Only amounts credited to the recipient count toward the balance.</p>'+button5(l?'Replace tracked plan':'Track selected plan','startTrackingPlan()')+' '+links.join(' · ')+recheck)
  if(l){
  let t=totals(l)
- html+='<div class="tiles">'+tile('Credited / due · '+c,money(t.posted)+' / '+money(l.goal),t.gap>0?'Outstanding '+money(t.gap):t.gap<0?'Overpayment '+money(-t.gap):'Fully credited')+tile('Actual spending · CNY',money(t.spent),'Variance on sent transfers '+money(t.delta))+tile('Added fees · CNY',money(t.fees),'Fee variance '+money(t.feeDelta))+'</div>'+mini(esc(l.route)+' · frozen '+esc(l.created),track(Math.min(100,100*t.posted/l.goal))+(t.gap>0?'<p class="warn">Balance outstanding. Verify pending transfers before arranging another payment.</p>':'')+(!l.budget?button5('Apply credited amount','applyCredit()'):''))
- html+=l.rows.map((r,i)=>mini('Transfer '+(i+1)+' · '+esc(stages[r.stage]),'<p>Planned '+esc(r.date)+' · credit by '+esc(r.credit)+' · ¥'+money(r.pay)+' including ¥'+money(r.fee)+' added fees → '+c+' '+money(r.net)+'</p>'+(r.stage===3&&r.actual!==r.net?'<p class="warn">Posted minus expected '+c+' '+money(r.actual-r.net)+'</p>':'')+(r.stage<3&&r.credit<today5()?'<p class="warn">Expected posting date has passed. Check the provider and bursar.</p>':'')+'<div class="formgrid">'+select('stage'+i,'Status',stages,stages[r.stage])+field('actualDate'+i,'Event date',r.dateActual||today5(),'date')+field('spent'+i,'Actual total CNY (required after sending)',r.stage?moneyRaw(r.spent):'')+field('fees'+i,'Actual fees CNY (0 only if confirmed)',r.stage?moneyRaw(r.charges):'')+field('net'+i,'Credited '+c+' (required after credit)',r.stage===3?moneyRaw(r.actual):'')+field('memo'+i,'Fictional receipt note',r.memo,'text','maxlength="160"')+'<label>Receipt from library<select id="file'+i+'"><option value="">None</option>'+fileList.map(f=>'<option value="'+f.id+'" '+(r.file===f.id?'selected':'')+'>'+esc(f.filename)+'</option>').join('')+'</select></label></div>'+button5('Save status','record5('+i+')')+'<details><summary>Event history ('+r.log.length+')</summary>'+r.log.map(a=>'<p>'+esc(a.date)+' · '+esc(stages[a.stage])+' · ¥'+money(a.spent)+' · posted '+money(a.actual)+' · logged '+esc(a.at)+'</p>').join('')+'</details>')).join('')
+  html+='<div class="tiles">'+tile('Credited / due · '+c,money(t.posted)+' / '+money(l.goal),t.gap>0?'Outstanding '+money(t.gap):t.gap<0?'Overpayment '+money(-t.gap):'Fully credited')+tile('Actual spending · CNY',money(t.spent),'Variance on sent transfers '+money(t.delta))+tile('Added fees · CNY',t.fees===null?'Undisclosed':money(t.fees),feeVarianceText(t.feeDelta))+'</div>'+mini(esc(l.route)+' · frozen '+esc(l.created),track(Math.min(100,100*t.posted/l.goal))+(t.gap>0?'<p class="warn">Balance outstanding. Verify pending transfers before arranging another payment.</p>':'')+(!l.budget?button5('Apply credited amount','applyCredit()'):''))
+  html+=l.rows.map((r,i)=>{
+   const plannedFee=Number.isFinite(r.fee)?'including ¥'+money(r.fee)+' added fees':'Fees undisclosed'
+   return mini('Transfer '+(i+1)+' · '+esc(stages[r.stage]),'<p>Planned '+esc(r.date)+' · credit by '+esc(r.credit)+' · ¥'+money(r.pay)+' ('+plannedFee+') → '+c+' '+money(r.net)+'</p>'+(r.stage===3&&r.actual!==r.net?'<p class="warn">Posted minus expected '+c+' '+money(r.actual-r.net)+'</p>':'')+(r.stage<3&&r.credit&&r.credit<today5()?'<p class="warn">Expected posting date has passed. Check the provider and bursar.</p>':'')+'<div class="formgrid">'+select('stage'+i,'Status',stages,stages[r.stage])+field('actualDate'+i,'Event date',r.dateActual||today5(),'date')+field('spent'+i,'Actual total CNY (required after sending)',r.stage?moneyRaw(r.spent):'')+field('fees'+i,'Actual fees CNY (blank if undisclosed)',r.stage&&Number.isFinite(r.charges)?moneyRaw(r.charges):'')+field('net'+i,'Credited '+c+' (required after credit)',r.stage===3?moneyRaw(r.actual):'')+field('memo'+i,'Fictional receipt note',r.memo,'text','maxlength="160"')+'<label>Receipt from library<select id="file'+i+'"><option value="">None</option>'+fileList.map(f=>'<option value="'+f.id+'" '+(r.file===f.id?'selected':'')+'>'+esc(f.filename)+'</option>').join('')+'</select></label></div>'+button5('Save status','record5('+i+')')+'<details><summary>Event history ('+r.log.length+')</summary>'+r.log.map(a=>'<p>'+esc(a.date)+' · '+esc(stages[a.stage])+' · ¥'+money(a.spent)+' · posted '+money(a.actual)+' · logged '+esc(a.at)+'</p>').join('')+'</details>')
+  }).join('')
  }
  return html+mini('Receipts','<p>Fictional PDF, PNG or JPEG up to 4 MiB. Receipt data is encrypted, and file labels stay visible. Lost passphrases cannot be recovered. Save transfer edits before uploading.</p><input type="file" id="upload5" accept=".pdf,.png,.jpg,.jpeg">'+button5('Upload receipt','upload5File()')+fileList.map(f=>milestone(esc(f.filename)+' · '+f.size+' bytes','SHA-256 '+esc(f.digest.slice(0,16))+'… '+button5('Download',"fileOp('download','"+f.id+"')")+button5('Delete',"fileOp('removeFile','"+f.id+"')",true,true))).join(''))
 }

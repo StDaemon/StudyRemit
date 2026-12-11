@@ -15,12 +15,16 @@ function stress7(amount,rate,fee,budget,n,shock){
 }
 function demo7(){
  if(book.list.length>=100)return notify('Task limit reached')
- book.list.push({name:'DEMO · Northlake tuition',data:{...clone(defaults),today:today5(),due:iso(new Date(Date.now()+35*86400000)),ccy:'USD',advanced:false,examples:true}})
- loadTask(book.list.length-1);save();go('home')
+ const data={...clone(defaults),ccy:'USD',advanced:false,examples:true}
+ book.list.push({name:'DEMO · Northlake tuition',data})
+ loadTask(book.list.length-1)
+ go('home')
 }
 function lab7(){
  const v=snapshot?.v
- return mini('FX purchase assumptions',button5('Add demo payment','demo7()')+'<p>The model applies the same fee to each purchase and changes the rate in equal steps.</p><div class="grid61" oninput="calc7()">'+[['Foreign amount · '+currency(),v?v.net/100:10000],['Initial CNY rate',v?((v.cost-v.fees)/v.net).toFixed(6):1],['Fee per purchase',v?Number((v.fees/100/v.rows.length).toFixed(2)):0],['Budget CNY',s.b||175000],['Purchases (1–12)',3],['Final rate change (%)',5]].map(([l,x],i)=>'<label>'+l+'<input id="param7'+i+'" type="number" step="any" value="'+x+'"></label>').join('')+'</div><div id="report7"></div>'+button5('Print / Save PDF','print()'))
+ const rate=v?.exactPortal?'':v?((v.cost-v.fees)/v.net).toFixed(6):1
+ const fee=v?.exactPortal?'':v?Number((v.fees/100/v.rows.length).toFixed(2)):0
+ return mini('FX purchase assumptions',button5('Add demo payment','demo7()')+'<p>The model applies the same fee to each purchase and changes the rate in equal steps.</p><div class="grid61" oninput="calc7()">'+[['Foreign amount · '+currency(),v?v.net/100:10000],['Initial CNY rate',rate],['Fee per purchase',fee],['Budget CNY',s.b||175000],['Purchases (1–12)',3],['Final rate change (%)',5]].map(([l,x],i)=>'<label>'+l+'<input id="param7'+i+'" type="number" step="any" value="'+x+'"></label>').join('')+'</div><div id="report7"></div>'+button5('Print / Save PDF','print()'))
 }
 function calc7(){
  const p=Array.from({length:6},(_,i)=>val('param7'+i)),[a,r,f,b,n,h]=p.map(Number),el=$('report7')

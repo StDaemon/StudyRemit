@@ -20,7 +20,7 @@ function wireModel(r,high){
  return q
 }
 function assess(p,r){
- if(typeof isCMU72==='function'&&isCMU72(s))return {r,reason:'CMU international tuition uses the official Flywire portal.'}
+ if(typeof isCMU72==='function'&&isCMU72(s)&&!s.budget&&!s.examples)return {r,reason:'CMU international tuition uses the official Flywire portal.'}
 
  try{
  if(r.follow)r=linked5(r)
@@ -45,6 +45,7 @@ function assess(p,r){
  }catch(e){return {r,reason:e.message}}
 }
 function renderAdvanced(p,out){
+ if(typeof renderCMUComparison73==='function'&&!s.budget&&!s.examples&&(isCMU72(s)||cmuTuitionTask73(s)))return renderCMUComparison73(p,out)
  let all=(s.offers||[]).filter(r=>(r.kind==='Course simulation')===!!s.examples).map(r=>assess(p,r))
  let metric=(a,b)=>p.budget?b.net-a.net:a.cost-b.cost
  let ok=all.filter(x=>!x.reason).sort((a,b)=>(s.fast?a.soon.localeCompare(b.soon):0)||metric(a,b))
@@ -69,13 +70,18 @@ function renderAdvanced(p,out){
  $('fast').onchange=e=>{s.fast=e.target.checked;s.pick='';render()}
  out.querySelectorAll('[data-route]').forEach(e=>e.onclick=()=>{s.pick=e.dataset.route;s.checks=[];render()})
 }
-function mode(m){if(!usdOnly()&&m!=='sourced')return notify('Original examples use USD. Create a USD example task instead.') ;s.advanced=m!=='classic';s.examples=m==='sample';s.pick='';s.checks=[];editing=-1;deskDraft=null;render()}
+function mode(m){
+ if(m!=='sourced'&&isCMU72(s))return notify('Create a separate demo payment to use simulated routes.')
+ if(m!=='sourced'&&!usdOnly())return notify('Original examples use USD. Create a USD example task instead.')
+ s.advanced=m!=='classic';s.examples=m==='sample';s.pick='';s.checks=[];editing=-1;deskDraft=null;render()
+}
 function exampleTask(){
  if(book.list.length>=100)return notify('Workspace task limit reached')
  let data={...clone(defaults),amount:10000,single:20000,daily:20000}
  book.list.push({name:'USD 10,000 · course example',data});loadTask(book.list.length-1);samples()
 }
 function samples(){if(!usdOnly())return notify('Create a USD example task instead') ;
+ if(isCMU72(s))return notify('Create a separate demo payment to use simulated routes.')
  let name='Northlake University',list=[['Route A','7.18','150','25',''],['Route B','7.22','0','0',''],['Route C','7.15','250','0','40']]
  s.offers=[...(s.offers||[]).filter(r=>r.kind!=='Course simulation'),...list.map(([n,rate,fixed,mid,midMax])=>({...baseQuote(),name:n,rate,fixed,mid,midMax,recv:'0',school:name,eligible:true,available:true,kind:'Course simulation',stamp:'2026-12-08T00:00',expiry:'2026-12-12T00:00'}))]
  s.schoolKey=name;mode('sample');go('compare')
@@ -87,11 +93,12 @@ function scopeKey(){return JSON.stringify([s.budget,...[s.budget?s.b:s.amount,s.
 function saveQuote(){
  let r=readQuote();if(deskDraft?.follow&&$('follow5')?.checked){r.follow=deskDraft.follow;r.feeFingerprint=deskDraft.feeFingerprint||''}r.scope=scopeKey()
  if(!Number.isFinite(Date.parse(r.stamp))||!r.name||!r.school||!safeUrl(r.source)||!Number.isFinite(Date.parse(r.expiry))||Date.parse(r.stamp)>=Date.parse(r.expiry))return notify('Enter provider, recipient, HTTPS source and valid observation / review times.')
+ if(r.school!==s.schoolKey)return notify('The quote recipient must match the payment recipient.')
  s.offers??=[]
  if(editing>=s.offers.length)return notify('Reopen this quote before saving')
  if(s.offers.some((a,i)=>i!==editing&&a.name===r.name))return notify('Use a unique route name')
  if(editing<0)s.offers.push(r);else s.offers[editing]=r
- s.schoolKey=r.school;mode('sourced');notify('Quote saved. Complete all required fields to compare it.')
+ mode('sourced');navigateWorkspace('compare')
 }
 async function bankFeed(){if(!usdOnly())return notify('Import the matching currency from Exchange rates.');
  let task=s,e=$('feedState');e.textContent='Reading official Bank of China pages…'
@@ -105,7 +112,7 @@ async function benchmark(){
  try{let r=await fetch('https://api.frankfurter.dev/v2/rates?base='+currency()+'&quotes=CNY',{signal:AbortSignal.timeout(9000)}),[x]=await r.json();if(x.quote!=='CNY'||x.base!==currency()||!(x.rate>0))throw Error();$('qbenchmark').value=x.rate;$('qbenchDate').value='Frankfurter · published '+x.date+' · retrieved '+new Date().toISOString()}catch{notify('Reference unavailable. No value substituted.')}}
 function desk(){
  let r=deskDraft||{...baseQuote(),school:s.schoolKey||''}
- return '<section><h2>Quote source</h2><div class="action-row"><button onclick="mode(\'sourced\')">Use saved quotes</button></div><details><summary>Demo quotes</summary><div class="action-row"><button class="soft" onclick="mode(\'classic\')">Use built-in demo</button> <button class="soft" onclick="samples()">Use sample quotes</button> <button class="soft" onclick="exampleTask()">Create USD 10,000 demo</button></div></details></section><section>'+field('schoolKey','Recipient name',s.schoolKey)+'<button onclick="s.schoolKey=val(\'schoolKey\');s.pick=\'\';render()">Set recipient</button> <button onclick="go(\'compare\')">Compare routes</button>'+(s.offers||[]).map((a,i)=>milestone(esc(a.name)+' · '+esc(a.school),esc(a.kind)+' '+(a.kind==='Course simulation'?'':'<button onclick="editQuote('+i+')">Edit</button> ')+'<button class="soft contextual" onclick="if(confirm(\'Delete quote?\')){s.offers.splice('+i+',1);editing=-1;deskDraft=null;render()}">Delete</button>')).join('')+'</section><section id="editor"><h2>Edit quote</h2><button onclick="editQuote(-1)">Enter quote</button> <button onclick="bankFeed()">Import Bank of China</button> <button onclick="benchmark()">Add reference rate</button><p id="feedState" role="status"></p><p>Importing replaces unsaved fields. Verify the bank’s fees, deductions and transit time.</p><div class="formgrid">'+select('qkind','Quote source',['Manual estimate','Public tariff estimate','User checked provider quote'],r.kind)+select('qmode','Fee allocation',['SHA','OUR','BEN'],r.mode)+Object.entries(quoteFields).map(([k,t])=>field('q'+k,t.replace('USD',currency()),r[k],['stamp','expiry','validUntil'].includes(k)?'datetime-local':k==='cutoff'?'time':'text')).join('')+'</div><p>SHA deducts third-party fees from the transfer. OUR adds them to the sender’s cost. BEN deducts all fees from the transfer.</p>'+(r.follow?flag('follow5','Follow the published sell rate until review expiry. Manual rate edits are ignored while linked.',true):'')+flag('qbounds','I verified both deductions. A blank upper limit means a fixed amount.',r.bounds)+flag('qeligible','Recipient accepts this route',r.eligible)+flag('qavailable','I checked the currency pair, amount, per-transfer fees and payment method',r.available)+'<button onclick="saveQuote()">Save quote</button></section>'
+ return '<section><h2>Quote source</h2><div class="action-row"><button onclick="mode(\'sourced\')">Use saved quotes</button></div><details><summary>Demo quotes</summary><div class="action-row"><button class="soft" onclick="mode(\'classic\')">Use built-in demo</button> <button class="soft" onclick="samples()">Use sample quotes</button> <button class="soft" onclick="exampleTask()">Create USD 10,000 demo</button></div></details></section><section>'+field('schoolKey','Recipient name',s.schoolKey)+'<button onclick="setPaymentRecipient(val(\'schoolKey\'));render()">Set recipient</button> <button onclick="go(\'compare\')">Compare routes</button>'+(s.offers||[]).map((a,i)=>milestone(esc(a.name)+' · '+esc(a.school),esc(a.kind)+' '+(a.kind==='Course simulation'?'':'<button onclick="editQuote('+i+')">Edit</button> ')+'<button class="soft contextual" onclick="if(confirm(\'Delete quote?\')){s.offers.splice('+i+',1);editing=-1;deskDraft=null;render()}">Delete</button>')).join('')+'</section><section id="editor"><h2>Edit quote</h2><button onclick="editQuote(-1)">Enter quote</button> <button onclick="bankFeed()">Import Bank of China</button> <button onclick="benchmark()">Add reference rate</button><p id="feedState" role="status"></p><p>Importing replaces unsaved fields. Verify the bank’s fees, deductions and transit time.</p><div class="formgrid">'+select('qkind','Quote source',['Manual estimate','Public tariff estimate','User checked provider quote'],r.kind)+select('qmode','Fee allocation',['SHA','OUR','BEN'],r.mode)+Object.entries(quoteFields).map(([k,t])=>field('q'+k,t.replace('USD',currency()),r[k],['stamp','expiry','validUntil'].includes(k)?'datetime-local':k==='cutoff'?'time':'text')).join('')+'</div><p>SHA deducts third-party fees from the transfer. OUR adds them to the sender’s cost. BEN deducts all fees from the transfer.</p>'+(r.follow?flag('follow5','Follow the published sell rate until review expiry. Manual rate edits are ignored while linked.',true):'')+flag('qbounds','I verified both deductions. A blank upper limit means a fixed amount.',r.bounds)+flag('qeligible','Recipient accepts this route',r.eligible)+flag('qavailable','I checked the currency pair, amount, per-transfer fees and payment method',r.available)+'<button onclick="saveQuote()">Save quote</button></section>'
 }
 const profileFields={school:'School / recipient label',legal:'Beneficiary legal name',address:'Beneficiary address',account:'Account number',bank:'Bank name',bankAddress:'Bank address',bic:'SWIFT / BIC',aba:'ABA routing number',iban:'IBAN',sort:'UK sort code',source:'Official instructions · HTTPS',student:'Student name',sid:'Student ID',invoice:'Invoice number',token:'Payment identifier',template:'Reference template · {name} {id} {invoice} {code}'}
 function checkCodes(v){
@@ -191,21 +198,33 @@ const toolsBox=document.createElement('section');$('inputs').after(toolsBox)
 window.coreView=()=>{
  $('reminder').innerHTML=reminderText()
  for(let k of ['a0','a1','a2','wire'])$('l'+k).hidden=!!s.advanced
- toolsBox.innerHTML='<button onclick="go(\'rates\')">Quotes</button> <button onclick="go(\'markets\')">Exchange rates</button> <button onclick="go(\'schools\')">New currency</button>'+field('year','Public holiday year',s.due.slice(0,4))+'<button onclick="importDays()">Preview CN / US dates</button><p id="holidayStatus"></p><small>Verify bank and school closures before adding dates from Nager.Date.</small>'
+ const quoteShortcuts=typeof cmuTuitionTask73==='function'&&cmuTuitionTask73(s)?'':
+  '<button onclick="go(\'rates\')">Quotes</button> <button onclick="go(\'markets\')">Exchange rates</button> <button onclick="go(\'schools\')">New currency</button>'
+ toolsBox.innerHTML=quoteShortcuts+field('year','Public holiday year',s.due.slice(0,4))+'<button onclick="importDays()">Preview CN / US dates</button><p id="holidayStatus"></p><small>Verify bank and school closures before adding dates from Nager.Date.</small>'
  if(page!=='vault'&&vaultKey)lockVault()
+ if(page==='lab'&&snapshot?.v?.exactPortal){
+  panel.innerHTML='<section data-verbatim><p>'+label72(
+   'The selected Flywire quote covers one exact payment. Change the amount or method at checkout to see a new total.',
+   '所选 Flywire 报价对应一笔固定金额的付款。若变更金额或方式，请在官网重新报价。')+'</p>'+
+   button5(label72('Back to route comparison','返回渠道比价'),'go("compare")',true)+'</section>'
+  return true
+ }
  if(suiteView())return true
  if(['rates','vault','guide'].includes(page)){panel.innerHTML=({rates:desk,vault,guide}[page])();return true}
  return false
 }
 function reminderText(){
  if(s.ledger){
-  let t=totals(s.ledger),next=s.ledger.rows.find(r=>r.stage<3)
-  let text=t.gap<=0?'Tracked amount credited. Check the final statement.':!next?'Outstanding '+currency()+' '+money(t.gap):next.stage===0?'Next transfer · '+esc(next.date):'Expected credit · '+esc(next.credit)
-  return '<div class="notice">'+text+' '+button5('View settlement','go("ledger")',true)+' '+button5('Calendar','go("calendar")',true)+'</div>'
+  const ledger=s.ledger,t=totals(ledger),next=ledger.rows.find(row=>row.stage<3)
+  let text='Outstanding '+(ledger.ccy||currency())+' '+money(t.gap)
+  if(t.gap<=0)text='Tracked amount credited. Check the final statement.'
+  else if(next?.stage===0&&next.date)text='Next transfer · '+esc(next.date)
+  else if(next?.credit)text='Expected credit · '+esc(next.credit)
+  return '<div class="notice">'+text+' '+(page==='ledger'?'':button5('View settlement','go("ledger")',true))+' '+(page==='calendar'?'':button5('Calendar','go("calendar")',true))+'</div>'
  }
 
  if(!s.budget&&Number(s.amount)>0&&Number(s.paid)>=Number(s.amount))return '<div class="notice">Invoice paid. Check the final statement.</div>'
- if(!snapshot?.v)return '<div class="notice">No eligible schedule. Check dates, limits and recipient eligibility.</div>'
+ if(!snapshot?.v)return page==='compare'?'':'<div class="notice">No eligible schedule. Check dates, limits and recipient eligibility.</div>'
  let {p,v}=snapshot,prep=shift(v.start,-1,p.h),today=p.today
  let title=today>v.start?'First transfer date passed · '+v.start:today===v.start?'First transfer due · '+v.start:today>=prep?'Prepare documents':'Prepare by '+prep
  return '<div class="notice"><strong>'+title+'</strong> '+button5('Calendar','go("calendar")',true)+'</div>'
@@ -215,9 +234,13 @@ let lastClock=''
 setInterval(()=>{
  if(!window.coreView||!s.advanced||s.examples||document.body.classList.contains('locked'))return
  let now=Date.now(),bj=new Date(now+28800000).toISOString(),key=bj.slice(0,10)+(s.offers||[]).map(r=>[now>=Date.parse(r.expiry),now>=Date.parse(r.validUntil),now>=Date.parse(r.stamp),bj.slice(11,16)>=r.cutoff].join()).join()
+ if(Array.isArray(s.cmuCheckout73?.options)){
+  const quote=s.cmuCheckout73
+  key+='|'+localTime(new Date(now)).slice(0,10)+(quote.options||[]).map(option=>currentCMUOption73(quote,option,now)).join()
+ }
  if(lastClock&&key!==lastClock){
   if(['home','compare','calendar','lab','links'].includes(page))render()
-  else $('reminder').textContent='Time or quote status changed. Reopen Compare routes before relying on this plan.'
+  else if(!s.ledger)$('reminder').textContent='Time or quote status changed. Reopen Compare routes before relying on this plan.'
  }
  lastClock=key
 },10000)

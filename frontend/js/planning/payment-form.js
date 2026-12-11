@@ -3,13 +3,24 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let s={today:'2026-12-08',due:'2026-12-18',amount:24000,paid:0,b:175000,single:10000,daily:8000,post:2,pad:1,h:'',split:true,a0:true,a1:true,a2:true,wire:'',budget:false,cut:false,checks:[]}
 const defaults=JSON.parse(JSON.stringify(s));let snapshot=null;
 function save(){window.syncPortfolio?.()}
-let fields={budget:'Set a CNY budget',amount:'Invoice amount · USD',paid:'Amount already credited · USD',b:'Budget · CNY',today:'Simulation date',due:'Credit deadline',single:'Per-transfer limit · USD',daily:'Daily limit · USD',split:'Multiple transfers permitted',cut:'Bank cutoff has passed',post:'School posting time · business days',pad:'Buffer · business days',h:'Closure dates · YYYY-MM-DD, separated by commas',a0:'Accept Campus Direct',a1:'Accept Express Education',a2:'Accept International Wire',wire:'Wire deduction per transfer · USD (blank if unknown)'}
+let fields={schoolKey:'School or recipient',budget:'Set a CNY budget',amount:'Invoice amount · USD',paid:'Amount already credited · USD',b:'Budget · CNY',today:'Simulation date',due:'Credit deadline',single:'Per-transfer limit · USD',daily:'Daily limit · USD',split:'Multiple transfers permitted',cut:'Bank cutoff has passed',post:'School posting time · business days',pad:'Buffer · business days',h:'Closure dates · YYYY-MM-DD, separated by commas',a0:'Accept Campus Direct',a1:'Accept Express Education',a2:'Accept International Wire',wire:'Wire deduction per transfer · USD (blank if unknown)'}
 const businessDays=n=>n+' business '+(n===1?'day':'days')
 for(let [k,l] of Object.entries(fields)){
  let el=document.createElement('input'),lab=document.createElement('label'),flag=typeof s[k]==='boolean'
- el.type=flag?'checkbox':['today','due'].includes(k)?'date':k==='h'?'text':'number'
- el.step='0.01';el.value=s[k];el.checked=!!s[k];lab.append(...flag?[el,l]:[l,el]);lab.id='l'+k;$('inputs').append(lab)
- el.oninput=()=>{s[k]=flag?el.checked:el.value;s.pick='';s.checks=[];render()}
+ el.type=flag?'checkbox':['today','due'].includes(k)?'date':['h','schoolKey'].includes(k)?'text':'number'
+ el.step='0.01';el.value=s[k]??'';el.checked=!!s[k];lab.append(...flag?[el,l]:[l,el]);lab.id='l'+k;$('inputs').append(lab)
+ if(k==='schoolKey'){
+  el.maxLength=120
+  el.onchange=()=>{setPaymentRecipient(el.value);render()}
+ }else el.oninput=()=>{s[k]=flag?el.checked:el.value;s.pick='';s.checks=[];render()}
+}
+function setPaymentRecipient(value){
+ const name=value.trim()
+ if(name!==s.schoolKey){
+  const school=allSchools6().find(x=>x.name===name&&x.currency===currency())
+  Object.assign(s,{schoolKey:name,schoolURL:school?.url||'',pattern:school?.pattern||'',pick:'',checks:[]})
+ }
+ $('lschoolKey').querySelector('input').value=name
 }
 $('inputs').onsubmit=e=>e.preventDefault()
 $('refcode').value=s.ref||$('refcode').value
@@ -23,6 +34,9 @@ function checklist(){
 }
 function render(){
  snapshot=null;checklist();save()
+ $('lschoolKey').hidden=!s.advanced||!!s.examples
+ $('ltoday').firstChild.textContent=s.advanced&&!s.examples?'Planning date':fields.today
+ $('lsplit').hidden=typeof cmuTuitionTask73==='function'&&cmuTuitionTask73(s)
  for(let k of ['amount','paid','b'])$('l'+k).hidden=k==='b'?!s.budget:s.budget
  let out=$('result')
  try{

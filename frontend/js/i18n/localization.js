@@ -107,6 +107,9 @@ Object.assign(messages71,preferred71,{
  'Posted minus expected':'实际与预计到账差额','Expected posting date has passed. Check the provider and bursar.':'已过预计到账日，请联系汇款渠道及学校财务处核实。',
  'Actual total CNY (required after sending)':'实际支付总额（CNY，汇出后必填）',
  'Actual fees CNY (0 only if confirmed)':'实际手续费（CNY，确认无费用时填 0）',
+ 'Actual fees CNY (blank if undisclosed)':'实际手续费（CNY，未披露时留空）',
+ 'Fees undisclosed':'手续费未披露','Fee variance unavailable':'手续费差额无法计算',
+ 'This quote no longer matches the payment or has expired. Recheck the official quote.':'报价已过期或与当前缴费不匹配，请重新核对官网报价。',
  'Credited':'已入账金额','(required after credit)':'（入账后必填）','Fictional receipt note':'演示回执备注',
  'Receipt from library':'关联回执','Receipts':'回执','Upload receipt':'上传回执','Download linked receipt':'下载关联回执',
  'Fictional PDF, PNG or JPEG up to 4 MiB. Receipt data is encrypted, and file labels stay visible. Lost passphrases cannot be recovered. Save transfer edits before uploading.':'仅上传虚构的 PDF、PNG 或 JPEG，单个文件不超过 4 MiB。回执内容会加密，文件标签仍可见。口令遗失后无法恢复。上传前请保存进度。',
@@ -228,6 +231,8 @@ function language7(toggle=false){
   chrome6()
   if(page==='links')panel.innerHTML=connections()
   if(page==='portals')localizeChina72()
+  if(page==='compare')localizeCMUComparison73()
+  if(page==='lab'&&snapshot?.v?.exactPortal)refreshStudio()
  }
  repaint71()
 }

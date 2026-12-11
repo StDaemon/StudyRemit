@@ -49,12 +49,61 @@ function chrome6(){
    <button type="button" class="primary" onclick="addTask()">${navigationIcon('M12 5v14M5 12h14')}<span>New payment</span></button>
   </div>` : ''}
  </div>`
+ renderPaymentNext()
  updateAlertCount()
+}
+function renderPaymentNext(){
+ const step=$('payment-next'),result=$('result')
+ step.hidden=true
+ result.hidden=false
+ if(page!=='compare')return
+
+ const balance=s.budget?Number(s.b):Number(s.amount)-Number(s.paid)
+ if(!s.budget&&Number(s.amount)>0&&balance<=0)return
+
+ if(s.advanced&&!s.examples){
+  const missing=[]
+  if(!s.schoolKey)missing.push(['lschoolKey','School or recipient'])
+  if(!(balance>0))missing.push(s.budget?['lb','Budget · CNY']:['lamount','Invoice amount'])
+  if(!s.due)missing.push(['ldue','Credit deadline'])
+  if(!(Number(s.single)>0&&Number(s.daily)>0))
+   missing.push([Number(s.single)>0?'ldaily':'lsingle','Verified per-transfer and daily limits'])
+  if(missing.length){
+   result.hidden=true
+   result.before(step)
+   step.hidden=false
+   step.innerHTML=mini('Complete payment details',
+    '<ul>'+missing.map(([,label])=>'<li>'+label+'</li>').join('')+'</ul>'+
+    button5('Edit payment details','openPaymentDetails("'+missing[0][0]+'")'))
+   return
+  }
+  if(!isCMU72(s)&&!(s.offers||[]).some(quote=>quote.kind!=='Course simulation')){
+   result.hidden=true
+   result.before(step)
+   step.hidden=false
+   step.innerHTML=mini('Add a quote for this payment',button5('Manage quotes','go("rates")'))
+   return
+  }
+ }
+ if(!snapshot?.v)return
+ result.after(step)
+ step.hidden=false
+ step.innerHTML='<div class="action-row">'+
+  (s.ledger?button5('View payment tracking','navigateWorkspace("ledger")'):
+   '<button class="primary" type="button" onclick="startTrackingPlan()">Confirm and start tracking</button>')+
+  button5('Print or save as PDF','print()',true)+'</div>'
+}
+function openPaymentDetails(label){
+ document.querySelector('.compare-inputs-toggle').setAttribute('aria-expanded','true')
+ $(label).querySelector('input').focus()
 }
 function addTask(){
  const dialog=$('modal6')
+ const schools=allSchools6()
  dialog.innerHTML='<form id="new6"><h2>New payment</h2>'+
   field('title6','Payment name',local71('Spring tuition'),'text','required maxlength="64"')+
+  field('recipient6','School or recipient','','text','list="schools6List" maxlength="120" autocomplete="off"')+
+  '<datalist id="schools6List">'+[...new Set(schools.map(x=>x.name))].map(name=>'<option value="'+esc(name)+'">').join('')+'</datalist>'+
   select('cc6','Recipient currency',currencies,currency())+
   select('purpose6','Purpose',['Tuition','Living expenses'],'Tuition')+
   field('due6','Credit deadline',iso(new Date(Date.now()+30*86400000)),'date','required')+
@@ -64,6 +113,13 @@ function addTask(){
  const updateAmountLabel=()=>{
   $('amount6').labels[0].firstChild.textContent=val('purpose6')==='Living expenses'?'Budget · CNY':'Invoice amount · '+val('cc6')
  }
+ $('recipient6').addEventListener('change',()=>{
+  const school=schools.find(x=>x.name===val('recipient6'))
+  if(school){
+   $('cc6').value=school.currency
+   updateAmountLabel()
+  }
+ })
  $('cc6').addEventListener('change',updateAmountLabel)
  $('purpose6').addEventListener('change',updateAmountLabel)
  form.querySelector('button[type="button"]').onclick=()=>dialog.close()
@@ -71,10 +127,9 @@ function addTask(){
   e.preventDefault()
   try{
    const budget=val('purpose6')==='Living expenses',amount=val('amount6'),due=val('due6')
-   create5(val('title6'),val('cc6'))
-   Object.assign(s,{budget,due,[budget?'b':'amount']:amount})
-   save()
-   loadTask(book.id)
+   const recipient=val('recipient6'),c=val('cc6')
+   const school=schools.find(x=>x.name===recipient&&x.currency===c)
+   create5(val('title6'),c,school?.url||'',recipient,school?.pattern||'',{budget,due,[budget?'b':'amount']:amount})
    dialog.close()
   }catch(err){notify(err.message)}
  }
@@ -110,12 +165,15 @@ function alertsPage6(){
 }
 const moneyRate6=x=>Number(x).toFixed(4)
 function overview6(){
- let v=snapshot?.v,l=s.ledger,c=currency(),t=l?totals(l):null,covered=!s.budget&&+s.amount>0&&+s.paid>=+s.amount
- const title=v?(!s.advanced||s.examples?'Simulated cost':'Estimated cost'):covered?'Invoice paid':'No eligible quote'
- const total=v?'<strong class="key-figure">¥'+money(v.cost)+'</strong>':''
- const detail=v?'<p class="data-facts">Net credit '+c+' '+money(v.net)+' · '+esc(v.q.name)+'</p>':''
- let hero='<section class="hero principal"><div class="heroCopy"><h2>'+title+'</h2>'+total+detail+button5(covered?'View settlement':v?'Compare routes':'Payment details',covered?'go("ledger")':'go("compare")')+'</div></section>'
- let metrics='<div class="tiles">'+tile('Credit deadline',esc(s.due),'')+tile('Expected final credit',v?v.rows.at(-1).credit:'—','')+tile('All-in CNY / '+c,v?moneyRate6(v.cost/v.net):'—','')+'</div>'
+ let v=snapshot?.v,l=s.ledger,c=l?.ccy||currency(),t=l?totals(l):null,covered=!s.budget&&+s.amount>0&&+s.paid>=+s.amount
+ const schedule=calendarSchedule(snapshot?.p,v)
+ const cost=schedule?.rows.reduce((sum,row)=>sum+row.pay,0)
+ const net=schedule?.rows.reduce((sum,row)=>sum+row.net,0)
+ const title=l?'Tracked plan cost':v?(!s.advanced||s.examples?'Simulated cost':'Estimated cost'):covered?'Invoice paid':'No eligible quote'
+ const total=schedule?'<strong class="key-figure">¥'+money(cost)+'</strong>':''
+ const detail=schedule?'<p class="data-facts">Net credit '+c+' '+money(net)+' · '+esc(schedule.route)+'</p>':''
+ let hero='<section class="hero principal"><div class="heroCopy"><h2>'+title+'</h2>'+total+detail+button5(l||covered?'View payment tracking':v?'Compare routes':'Payment details',l||covered?'go("ledger")':'go("compare")')+'</div></section>'
+ let metrics='<div class="tiles">'+tile('Credit deadline',esc(schedule?.due||s.due),'')+tile('Expected final credit',esc(schedule?.rows.at(-1).credit||'—'),'')+tile('All-in CNY / '+c,net>0?moneyRate6(cost/net):'—','')+'</div>'
  let progress=l?Math.min(100,100*t.posted/l.goal):covered?100:0
  let steps=l?l.rows.slice(0,5).map((r,i)=>'<li><span>'+esc(r.date)+'</span><b>Transfer '+(i+1)+'</b><small>'+esc(stages[r.stage])+'</small></li>').join(''):v?[[shift(v.start,-1,snapshot.p.h),'Prepare documents'],[v.start,'Start transfers'],[v.rows.at(-1).credit,'Confirm school credit']].map(([d,n])=>'<li><span>'+d+'</span><b>'+n+'</b></li>').join(''):''
  let side=mini('Payment progress','<div class="progress6"><strong>'+Math.round(progress)+'%</strong>'+(l?'<span>'+c+' '+money(t.posted)+' credited · '+esc(l.route)+'</span>':'')+'</div>'+track(progress)+'<ol class="timeline6">'+steps+'</ol>'+button5('View settlement','go("ledger")',true))
@@ -165,7 +223,12 @@ function ledgerHead6(){
  return mini('Transfer status','<div class="stages6">'+stages.map((n,i)=>'<div><small>'+esc(n)+'</small><strong>'+counts[i]+'</strong></div>').join('')+'</div>'+button5('Export reconciliation CSV','exportLedger6()',true)+button5('Receipts ↓',"document.getElementById('upload5').scrollIntoView({block:'center'})",true))
 }
 function exportLedger6(){
- let rows=[['transfer','stage','currency','planned_credit','event_date','expected_net','posted','net_variance','planned_cny','spent_cny','cost_variance_cny','planned_fees_cny','fees_cny','fee_variance_cny','receipt_linked'],...s.ledger.rows.map((r,i)=>[i+1,stages[r.stage],currency(),r.credit,r.dateActual||'',moneyRaw(r.net),r.stage===3?moneyRaw(r.actual):'',r.stage===3?moneyRaw(r.actual-r.net):'',moneyRaw(r.pay),r.stage?moneyRaw(r.spent):'',r.stage?moneyRaw(r.spent-r.pay):'',moneyRaw(r.fee),r.stage?moneyRaw(r.charges):'',r.stage?moneyRaw(r.charges-r.fee):'',r.file?'yes':'no'])]
+ const amount=value=>Number.isFinite(value)?moneyRaw(value):''
+ const c=s.ledger.ccy||currency()
+ let rows=[['transfer','stage','currency','planned_credit','event_date','expected_net','posted','net_variance','planned_cny','spent_cny','cost_variance_cny','planned_fees_cny','fees_cny','fee_variance_cny','receipt_linked'],...s.ledger.rows.map((r,i)=>{
+  const feeVariance=Number.isFinite(r.charges)&&Number.isFinite(r.fee)?r.charges-r.fee:null
+  return [i+1,stages[r.stage],c,r.credit,r.dateActual||'',moneyRaw(r.net),r.stage===3?moneyRaw(r.actual):'',r.stage===3?moneyRaw(r.actual-r.net):'',moneyRaw(r.pay),r.stage?moneyRaw(r.spent):'',r.stage?moneyRaw(r.spent-r.pay):'',amount(r.fee),r.stage?amount(r.charges):'',r.stage?amount(feeVariance):'',r.file?'yes':'no']
+ })]
  if(cn7){rows[0]=['汇款序号','进度','币种','预计到账日','实际操作日期','预计净到账','已入账','到账差额','预计支出_CNY','实际支出_CNY','支出差额_CNY','预计费用_CNY','实际费用_CNY','费用差额_CNY','已关联回执'];for(const row of rows.slice(1)){row[1]=local71(row[1]);row[14]=local71(row[14])}}
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='StudyRemit-reconciliation.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
@@ -173,7 +236,10 @@ function decorateLedger6(){
  if(!s.ledger)return
  s.ledger.rows.forEach((r,i)=>{
  let section=$('stage'+i).closest('section');section.classList.add('transfer6')
- if(r.stage) section.querySelector('h2').insertAdjacentHTML('afterend','<div class="delta6">Spending variance ¥'+money(r.spent-r.pay)+'　·　Fee variance ¥'+money(r.charges-r.fee)+'</div>')
+ if(r.stage){
+  const feeVariance=Number.isFinite(r.charges)&&Number.isFinite(r.fee)?r.charges-r.fee:null
+  section.querySelector('h2').insertAdjacentHTML('afterend','<div class="delta6">Spending variance ¥'+money(r.spent-r.pay)+'　·　'+feeVarianceText(feeVariance)+'</div>')
+ }
  if(r.file){let f=fileList.find(x=>x.id===r.file);section.insertAdjacentHTML('beforeend',f?button5('Download linked receipt · '+f.filename,"fileOp('download','"+f.id+"')",true):'<p class="warn">Linked file unavailable. Select a replacement.</p>')}
  let sync=()=>{let n=stages.indexOf($('stage'+i).value);$('spent'+i).disabled=$('fees'+i).disabled=n===0;$('net'+i).disabled=n!==3}
  $('stage'+i).onchange=sync;sync()
@@ -214,6 +280,7 @@ function decisionRows6(routes,buffer,order){
   const days=Math.abs(slack),timing=Number.isFinite(slack)?days+(days===1?' day ':' days ')+(slack<0?'late':'to spare'):'Verify deadline'
   const status=[lead<0?'Start date passed':fit?'':'Check deadline',snapshot.v===x?'Selected':''].filter(Boolean).join(' · ')
   const relative=gap>0?' · +'+(gap<0.01?'&lt;0.01':gap.toFixed(2))+'% vs lowest':''
-  return '<article><h3>'+esc(x.q.name)+'</h3><strong>¥'+money(x.cost)+'</strong> → '+currency()+' '+money(x.net)+'<p>'+moneyRate6(unit)+' CNY / '+currency()+relative+'</p><div>Estimated fees　¥'+money(x.fees)+'</div><div>Start by　'+esc(x.start)+'</div><div>Expected credit　'+esc(credit||'—')+'</div><b>'+timing+'</b>'+(status?'<p>'+status+'</p>':'')+'</article>'
+  const fees=x.fees==null?'Fee undisclosed':'Estimated fees　¥'+money(x.fees)
+  return '<article><h3>'+esc(x.q.name)+'</h3><strong>¥'+money(x.cost)+'</strong> → '+currency()+' '+money(x.net)+'<p>'+moneyRate6(unit)+' CNY / '+currency()+relative+'</p><div>'+fees+'</div><div>Start by　'+esc(x.start)+'</div><div>Expected credit　'+esc(credit||'—')+'</div><b>'+timing+'</b>'+(status?'<p>'+status+'</p>':'')+'</article>'
  }).join('')+'</div>'
 }

@@ -5,7 +5,7 @@ const panel=document.createElement('div');$('result').before(panel)
 function loadTask(i){
  window.lockVault?.();if(typeof wiseLive!=='undefined'){wiseLive=null;wiseHtml='';wiseSeq++;chartKey=''}
  book.id=+i;s=clone(book.list[i].data)
- for(let k in fields){let e=$('l'+k).querySelector('input');if(e.type==='checkbox')e.checked=s[k];else e.value=s[k]}
+ for(let k in fields){let e=$('l'+k).querySelector('input');if(e.type==='checkbox')e.checked=s[k];else e.value=s[k]??''}
  $('refcode').value=s.ref??'NLU-0042 / SPRING 2027';$('verified').checked=false;$('msg').textContent='';month='';render()
 }
 function addLegacyTask(){
@@ -84,31 +84,59 @@ function moveMonth(n){
  refreshStudio()
  $(n<0?'previousMonth':'nextMonth')?.focus()
 }
-function calendar({p,v}){
- month=month||v.start.slice(0,7)
- let events={},add=(d,t,c='')=>(events[d]??=[]).push('<span class="'+c+'">'+t+'</span>')
- add(p.due,'Due','due');add(shift(v.start,-1,p.h),'Prepare');p.h.forEach(d=>add(d,'Closed','due'))
- v.rows.forEach((a,i)=>{add(a.date,'Send '+(i+1));add(a.credit,'Credit '+(i+1),'credit')})
+function calendar(current){
+ const schedule=calendarSchedule(current?.p,current?.v)
+ if(!schedule)return ''
+ month=month||(schedule.start||schedule.due||today5()).slice(0,7)
+ const events={},add=(date,text,category='')=>{
+  if(date)(events[date]??=[]).push('<span class="'+category+'">'+text+'</span>')
+ }
+ add(schedule.due,'Due','due');add(schedule.prepare,'Prepare');schedule.closures.forEach(date=>add(date,'Closed','due'))
+ schedule.rows.forEach((row,i)=>{add(row.date,'Send '+(i+1));add(row.credit,'Credit '+(i+1),'credit')})
  let d=new Date(month+'-01T00:00Z'),cells='<div></div>'.repeat((d.getUTCDay()+6)%7)
  while(iso(d).startsWith(month)){cells+='<div class="day">'+d.getUTCDate()+(events[iso(d)]||[]).join('')+'</div>';d.setUTCDate(d.getUTCDate()+1)}
  const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=>'<small>'+day+'</small>').join('')
  return '<section><div class="line calendar-controls"><button type="button" id="previousMonth" aria-label="Previous month" onclick="moveMonth(-1)">'+navigationIcon('m14 6-6 6 6 6')+'</button>'+
   '<strong>'+month+'</strong><button type="button" id="nextMonth" aria-label="Next month" onclick="moveMonth(1)">'+navigationIcon('m10 6 6 6-6 6')+'</button></div>'+
   '<div class="month">'+weekdays+cells+'</div><div class="action-row"><button onclick="downloadPlan(true)">Export ICS</button><button onclick="downloadPlan(false)">Export CSV</button></div></section>'+
-  '<section><h2>Transfer schedule</h2><p class="data-facts">'+esc(v.q.name)+'</p>'+
-  v.rows.map((a,i)=>milestone('Transfer '+(i+1)+' · '+a.date,'Pay ¥'+money(a.pay)+' · Gross '+currency()+' '+money(a.gross)+' · Estimated school credit '+a.credit)).join('')+'</section>'
+  '<section><h2>Transfer schedule</h2><p class="data-facts">'+esc(schedule.route)+'</p>'+
+  schedule.rows.map((row,i)=>{
+   const amount=Number.isFinite(row.gross)?'Gross '+schedule.ccy+' '+money(row.gross):'Net credit '+schedule.ccy+' '+money(row.net)
+   return milestone('Transfer '+(i+1)+' · '+esc(row.date),'Pay ¥'+money(row.pay)+' · '+amount+(row.credit?' · Estimated school credit '+esc(row.credit):''))
+  }).join('')+'</section>'
 }
 function downloadPlan(ics){
- let {v,p}=snapshot,lines=['send,gross_'+currency().toLowerCase()+',pay_cny,arrival,credit',...v.rows.map(a=>[a.date,(a.gross/100).toFixed(2),(a.pay/100).toFixed(2),a.arrive,a.credit].join(','))]
- if(cn7)lines[0]='汇出日期,汇出金额_'+currency()+',人民币支出,到达日期,学校入账日期'
- if(ics){let stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',events=[[p.due,'Credit deadline'],[shift(v.start,-1,p.h),'Prepare documents'],...v.rows.flatMap((a,i)=>[[a.date,'Transfer '+(i+1)],[a.credit,'Verify credit '+(i+1)]])]
+ const schedule=calendarSchedule(snapshot?.p,snapshot?.v)
+ if(!schedule)return
+ const amount=value=>Number.isFinite(value)?(value/100).toFixed(2):''
+ const c=schedule.ccy.toLowerCase()
+ let lines=['send,gross_'+c+',pay_cny,arrival,credit,expected_net_'+c,...schedule.rows.map(row=>[row.date,amount(row.gross),amount(row.pay),row.arrive,row.credit,amount(row.net)].join(','))]
+ if(cn7)lines[0]='汇出日期,汇出金额_'+schedule.ccy+',人民币支出,到达日期,学校入账日期,预计净到账_'+schedule.ccy
+ if(ics){let stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',events=[[schedule.due,'Credit deadline'],[schedule.prepare,'Prepare documents'],...schedule.rows.flatMap((row,i)=>[[row.date,'Transfer '+(i+1)],[row.credit,'Verify credit '+(i+1)]])].filter(([date])=>date)
  lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyRemit//Demo//EN',...events.flatMap(([d,t],i)=>['BEGIN:VEVENT','UID:'+stamp+i+'@studyremit.demo','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d.replace(/-/g,''),'SUMMARY:StudyRemit '+(cn7?'演示':'DEMO')+' - '+local71(t),'BEGIN:VALARM','ACTION:DISPLAY',(cn7?'DESCRIPTION:核对 StudyRemit 演示日程':'DESCRIPTION:Review StudyRemit demo milestone'),'TRIGGER:-P1D','END:VALARM','END:VEVENT']),'END:VCALENDAR']}
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics?'':'\uFEFF',lines.join('\r\n')+'\r\n'],{type:ics?'text/calendar':'text/csv'}));a.download='StudyRemit-demo.'+(ics?'ics':'csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function calendarSchedule(p,v){
+ const ledger=s.ledger
+ if(ledger?.rows?.length)return {route:ledger.route,ccy:ledger.ccy||currency(),start:ledger.rows[0].date,due:ledger.due,prepare:ledger.prepare,closures:ledger.closures||[],rows:ledger.rows}
+ if(!v?.rows?.length)return null
+ const closures=p.h||[]
+ const rows=v.rows.map(row=>({...row,net:row.net??(Number.isFinite(v.q?.d)?row.gross-v.q.d:null)}))
+ return {route:v.q?.name,ccy:currency(),start:v.start,due:p.due,prepare:shift(v.start,-1,closures),closures,rows}
 }
 window.refreshStudio=()=>{
  document.body.dataset.page=page
  chrome6()
  if(window.coreView?.())return
  if(window.extraView?.())return
- panel.innerHTML=page==='portfolio'?book.list.map((x,i)=>'<section><h2>'+esc(x.name)+'</h2>'+esc(x.data.due)+' · '+(x.data.budget?'CNY budget '+esc(x.data.b):currency(x.data)+' invoice '+esc(x.data.amount))+track(x.data.checks.filter(Boolean).length*20)+'<button onclick="loadTask('+i+');go(\'home\')">Open</button> <button class="soft" onclick="removeTask('+i+')">Delete</button></section>').join(''):['compare','folder'].includes(page)?'':snapshot?.v?({home,lab,calendar}[page])(snapshot):'<section><h2>Review payment settings</h2>'+esc($('result').querySelector('h1')?.textContent||$('result').textContent)+'<p><button onclick="go(\'compare\')">Check routes and constraints →</button></p></section>'
+ if(page==='calendar'&&s.ledger?.rows.length){
+  panel.innerHTML=calendar(snapshot)
+  return
+ }
+ if(page==='portfolio'){
+  const tasks=book.list.map((task,index)=>'<section><h2>'+esc(task.name)+'</h2>'+esc(task.data.due)+' · '+(task.data.budget?'CNY budget '+esc(task.data.b):currency(task.data)+' invoice '+esc(task.data.amount))+track(task.data.checks.filter(Boolean).length*20)+'<button onclick="loadTask('+index+');go(\'home\')">Open</button> <button class="soft" onclick="removeTask('+index+')">Delete</button></section>').join('')
+  panel.innerHTML='<section class="action-row">'+button5('Add demo payment','demo7()',true)+'</section>'+tasks
+  return
+ }
+ panel.innerHTML=['compare','folder'].includes(page)?'':snapshot?.v?({home,lab,calendar}[page])(snapshot):'<section><h2>Review payment settings</h2>'+esc($('result').querySelector('h1')?.textContent||$('result').textContent)+'<p><button onclick="go(\'compare\')">Check routes and constraints →</button></p></section>'
 }
