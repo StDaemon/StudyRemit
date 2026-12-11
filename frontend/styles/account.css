@@ -1,0 +1,225 @@
+body.locked > :not(#gate) {
+  display: none !important;
+}
+
+body:not(.locked) #gate {
+  display: none;
+}
+
+#gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  padding-inline: var(--gutter);
+}
+
+.gate-brand,
+.gate-header {
+  display: flex;
+  align-items: center;
+  min-block-size: 72px;
+  padding-block: 12px;
+}
+
+.gate-brand {
+  grid-area: 1 / 1;
+}
+
+.gate-header {
+  grid-area: 1 / 2;
+  justify-content: flex-end;
+}
+
+.gate-header button {
+  min-block-size: 44px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.brand-icon,
+.summary-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  inline-size: 24px;
+  block-size: 24px;
+  color: var(--accent-ink);
+}
+
+.brand-icon svg,
+.summary-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#auth {
+  grid-area: 2 / 1 / 3 / -1;
+  inline-size: min(100%, 400px);
+  margin-inline: auto;
+  padding-block: 64px 48px;
+}
+
+@media (min-width: 880px) {
+  #gate {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    padding-inline: 0;
+  }
+
+  .gate-brand {
+    grid-area: 1 / 1 / 3 / 2;
+    justify-content: center;
+    padding: 40px;
+    background: var(--surface);
+  }
+
+  .gate-header {
+    padding-inline: 32px;
+  }
+
+  #auth {
+    grid-area: 2 / 2;
+    align-self: center;
+    inline-size: min(400px, calc(100% - 80px));
+    padding-block: 32px 104px;
+  }
+}
+
+#auth h1 {
+  margin-block-end: 32px;
+}
+
+#auth label + label {
+  margin-block-start: 20px;
+}
+
+#auth input {
+  min-block-size: 48px;
+  margin-block-end: 0;
+  padding-inline: 16px;
+}
+
+#auth > button {
+  inline-size: 100%;
+  min-block-size: 44px;
+}
+
+#submitAuth {
+  margin-block-start: 24px;
+}
+
+#switchAuth {
+  margin-block-start: 8px;
+}
+
+#authError,
+#passwordHelp,
+#authPolicy {
+  margin-block: 12px 0;
+  font-size: 14px;
+}
+
+#authError:empty {
+  display: none;
+}
+
+#authError {
+  font-weight: 600;
+}
+
+#passwordHelp,
+#authPolicy {
+  color: var(--muted);
+}
+
+.workspace-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-block-size: 72px;
+  padding-block: 12px;
+}
+
+#sync {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+}
+
+#sync:empty {
+  display: none;
+}
+
+#bell6 {
+  color: var(--ink);
+}
+
+#notice {
+  position: fixed;
+  z-index: 5;
+  inset: auto 24px 24px auto;
+  max-inline-size: min(384px, calc(100vw - 48px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+}
+
+dialog {
+  inline-size: min(560px, calc(100% - 40px));
+  max-block-size: calc(100% - 40px);
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 38%);
+}
+
+@media (max-width: 600px) {
+  .gate-brand,
+  .gate-header {
+    min-block-size: 64px;
+    padding-block: 8px;
+  }
+
+  #auth {
+    padding-block-start: 56px;
+  }
+
+  .workspace-header {
+    min-block-size: 64px;
+    gap: 4px;
+  }
+
+  .workspace-header .text-button {
+    min-block-size: 44px;
+    padding-inline: 8px;
+  }
+
+  dialog {
+    padding: 24px;
+  }
+}

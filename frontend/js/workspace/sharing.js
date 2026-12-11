@@ -1,0 +1,52 @@
+// Workspace exports, calendar and email handoff, and family review.
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:'application/json'}));a.download='StudyRemit-workspace.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+async function restore(file){if(!file||file.size>450000)return notify('Choose a workspace JSON below 450 KB')
+ try{let b=JSON.parse(await file.text());if(!confirm('Replace all your tasks with this backup? Export your current data first.'))return
+ await flush();if(busy||dirty)throw Error('Finish saving before importing')
+ let r=await request('save',{book:b,rev:user.rev});user.rev=r.rev;location.reload()}catch(e){notify(e.message)}}
+function summary(){let v=snapshot?.v;if(cn7)return v?'StudyRemit 模拟 · '+book.list[book.id].name+'\n'+v.q.name+' · CNY '+money(v.cost)+' → '+currency()+' '+money(v.net)+'\n'+v.rows.length+' 笔汇款 · 启动 '+v.start+' · 预计到账 '+v.rows.at(-1).credit+' · 截止 '+s.due+'\n请核实汇率和截止日期。':'暂无合格方案，请核对缴费条件。';return v?'StudyRemit simulation · '+book.list[book.id].name+'\n'+v.q.name+' · CNY '+money(v.cost)+' → '+currency()+' '+money(v.net)+'\n'+v.rows.length+' transfers · start '+v.start+' · expected credit '+v.rows.at(-1).credit+' · due '+s.due+'\nPlanning only. Verify rates and deadlines.':'No eligible plan. Please review the payment constraints.'}
+
+function connections(){
+ const date=snapshot?.v?.start,enc=encodeURIComponent
+ const next=date?iso(new Date(Date.parse(date)+86400000)):''
+ const title=enc(cn7?'核对学费汇款':'Review tuition transfer')
+ const plan=summary()
+ const schedule=date?
+  '<div class="action-row"><a class="action" target="_blank" rel="noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+title+'&dates='+date.replace(/-/g,'')+'/'+next.replace(/-/g,'')+'">Google Calendar</a>'+
+  '<a class="action" target="_blank" rel="noreferrer" href="https://outlook.live.com/calendar/0/deeplink/compose?subject='+title+'&startdt='+date+'&enddt='+next+'&allday=true">Outlook</a>'+
+  '<button onclick="downloadPlan(true)">Export ICS</button></div>':'<p class="muted">Select an eligible payment plan first.</p>'
+ const files='<div class="action-row">'+(date?'<button onclick="downloadPlan(false)">Export CSV</button>':'')+
+  '<button onclick="backup()">Export JSON</button></div><label>Restore tasks from JSON<input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>Exports are unencrypted.</small>'
+ return '<div class="pair">'+
+  mini('Workspace files',files)+
+  mini('Calendar export',schedule)+
+  mini('Email draft','<pre data-verbatim>'+esc(plan)+'</pre><a class="action" href="mailto:?subject='+enc(cn7?'StudyRemit 缴费方案':'StudyRemit payment plan')+'&body='+enc(plan)+'">Open email app</a>')+
+  mini('Reference rate', '<p class="muted">Frankfurter · '+currency()+'/CNY</p><button class="primary" onclick="fetchRate()">Fetch rate</button><div id="fx" role="status"></div>')+'</div>'
+}
+async function fetchRate(){
+ let e=$('fx');e.textContent='Fetching rate…'
+ try{let r=await fetch('https://api.frankfurter.dev/v2/rates?base='+currency()+'&quotes=CNY',{signal:AbortSignal.timeout(10000),credentials:'omit'});if(!r.ok)throw Error()
+ let [x]=await r.json();if(x.base!==currency()||x.quote!=='CNY'||!(Number(x.rate)>0)||!/^\d{4}-\d\d-\d\d$/.test(x.date))throw Error()
+ const compared=s.advanced?(snapshot?.ok||[]).map(a=>a.q):quotes
+ e.innerHTML='<strong>1 '+currency()+' = '+Number(x.rate).toFixed(4)+' CNY</strong><small>'+esc(x.date)+'</small>'+
+  (compared.length?table5(['Provider','Rate difference'],compared.map(q=>[esc(q.name),((q.r/10000/x.rate-1)*100).toFixed(2)+'%'])):'')+
+  '<p class="muted">Reference only. Fees and quote dates may differ.</p>'
+ }catch{e.textContent='Reference rate unavailable.'}
+}
+function team(cards){
+ const form='<label>Recipient username<input id="target" autocomplete="off"></label>'+
+  '<label>Snapshot text<textarea id="note" rows="5" maxlength="1400">'+esc(local71(masked5()))+'</textarea></label>'+
+  '<p class="muted">Remove personal details before sharing.</p>'+
+  '<button class="primary" onclick="action(\'share\',{target:$(\'target\').value,note:$(\'note\').value})">Share snapshot</button>'
+ const threads=cards.map(c=>{
+  const comments=c.comments.map(m=>milestone('<span data-verbatim>'+esc(m.author)+'</span> · '+esc(m.created)+' UTC','<span data-verbatim>'+esc(m.body)+'</span>')).join('')
+  const revoke=c.owner===user.name?
+   '<button class="soft contextual" onclick="if(confirm(\'Remove this snapshot and its comments? Recipients may keep copies.\'))action(\'revoke\',{id:'+c.id+'})">Revoke</button>':''
+  return '<article class="context-region"><div class="line"><h3 data-verbatim>'+esc(c.owner)+' → '+esc(c.recipient)+'</h3><small>'+esc(c.created)+' UTC</small></div>'+
+   '<pre data-verbatim>'+esc(c.summary)+'</pre>'+reviewUI(c)+comments+
+   '<label>Comment<input maxlength="600" id="reply'+c.id+'"></label><div class="action-row">'+
+   '<button onclick="action(\'reply\',{id:'+c.id+',note:$(\'reply'+c.id+'\').value})">Post comment</button>'+revoke+'</div></article>'
+ }).join('')
+ return mini('Share for review',form)+'<section><div class="line"><h2>Shared snapshots</h2><button class="soft" onclick="refreshStudio()">Refresh</button></div>'+
+  (threads||'<p class="muted">No snapshots yet.</p>')+'</section>'
+}
