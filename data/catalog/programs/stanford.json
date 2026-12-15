@@ -1,0 +1,18 @@
+[
+  {"id":"stanford-764818197f","name":"Economics BS","level":"bachelor","url":"https://economics.stanford.edu/undergraduate/major/economics-bs","zh":"经济学本科"},
+  {"id":"stanford-079ef81615","name":"MS in Statistics","level":"master","url":"https://statistics.stanford.edu/admissions/ms-admissions","zh":"统计学硕士"},
+  {"id":"stanford-1723bc8281","name":"MS in Statistics – Data Science","level":"master","url":"https://statistics.stanford.edu/admissions/ms-admissions","aliases":["数据科学","统计学"]},
+  {"id":"stanford-463e201d03","name":"PhD in Computer Science","level":"phd","url":"https://www.cs.stanford.edu/phd-program-overview","zh":"计算机科学博士"},
+  {"id":"stanford-94cd9b8ac4","name":"Computational and Mathematical Engineering","level":"phd","url":"https://icme.stanford.edu/academics-admission/icme-doctor-philosophy"},
+  {"id":"stanford-1aec9b1c84","name":"MS in Computer Science","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/computer-science/master-of-science","aliases":["计算机科学"]},
+  {"id":"stanford-40b54a7d82","name":"MS in Management Science and Engineering","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/management-science-and-engineering/master-of-science","aliases":["工程","管理"]},
+  {"id":"stanford-e85336fcb5","name":"MS in Education","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/education/master-of-science"},
+  {"id":"stanford-6ee8713588","name":"MS in Design","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/design/master-of-science"},
+  {"id":"stanford-b7d7bfa39e","name":"MS in Earth Systems","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/earth-systems/master-of-science"},
+  {"id":"stanford-38bbad3dba","name":"MS in Mathematics","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/mathematics/master-of-science"},
+  {"id":"stanford-9787eb05e3","name":"MS in Electrical Engineering","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/electrical-engineering/master-of-science","aliases":["工程"]},
+  {"id":"stanford-690ad426b2","name":"Master of Business Administration","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/business-administration/master-of-business-administration","aliases":["商科"]},
+  {"id":"stanford-0bdfd288f3","name":"MS in Management","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/management/master-of-science","aliases":["管理"]},
+  {"id":"stanford-e462c1e53e","name":"Master of the Science of Law","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/law/master-of-the-science-of-law","aliases":["法学"]},
+  {"id":"stanford-f5b528bc11","name":"Master of Laws","level":"master","url":"https://bulletin.stanford.edu/programs/graduate/law/master-of-laws","aliases":["法学"]}
+]

@@ -1,0 +1,9 @@
+[
+  {"id":"psl-f8b4b8335c","name":"Computer Science","level":"master","url":"https://www.psl.eu/en/training/choose-your-training/master/computer-science/","zh":"计算机科学硕士","aliases":["MSCS","MSc CS"]},
+  {"id":"psl-d5cdc22b3c","name":"Computer Science, Decision Making, and Data (M1)","level":"master","url":"https://dauphine.psl.eu/en/training/masters-degrees/computer-science/m1-i2d","aliases":["计算机科学"]},
+  {"id":"psl-d0be9d2709","name":"Artificial Intelligence, Systems, Data (M2)","level":"master","url":"https://dauphine.psl.eu/en/training/masters-degrees/computer-science/m2-artificial-intelligence-systems-data/admissions","aliases":["人工智能"]},
+  {"id":"psl-ab359c8dbc","name":"Master’s Degree in Economics and Finance","level":"master","url":"https://www.psl.eu/en/education/masters-degree-economics-and-finance","aliases":["经济学","金融"]},
+  {"id":"psl-9179748d82","name":"PhD Track in Computer Science","level":"phd","url":"https://www.psl.eu/en/education/choose-your-program/phd-track-in-computer-science/","aliases":["计算机科学"]},
+  {"id":"psl-343a8c3cb2","name":"Graduate Program in Law","level":"other","url":"https://www.psl.eu/en/graduate-programs/graduate-program-law1","aliases":["法学"]},
+  {"id":"psl-903f141de1","name":"Graduate Program in Finance","level":"other","url":"https://dauphine.psl.eu/en/training/graduate-programs/finance","aliases":["金融"]}
+]

@@ -1,0 +1,13 @@
+[
+  {"id":"harvard-e86a95606c","name":"Computer Science","level":"bachelor","url":"https://www.harvard.edu/programs/computer-science/","zh":"计算机科学本科","aliases":["CS","BSCS"]},
+  {"id":"harvard-a58f2c1a60","name":"SM Data Science","level":"master","url":"https://gsas.harvard.edu/program/data-science","zh":"数据科学硕士","aliases":["MSDS"]},
+  {"id":"harvard-463e201d03","name":"PhD in Computer Science","level":"phd","url":"https://seas.harvard.edu/computer-science/graduate-program","zh":"计算机科学博士"},
+  {"id":"harvard-38cc95bd80","name":"PhD in Economics","level":"phd","url":"https://gsas.harvard.edu/program/economics","zh":"经济学博士"},
+  {"id":"harvard-2dd5ffae3f","name":"PhD in Mathematics","level":"phd","url":"https://gsas.harvard.edu/program/mathematics","zh":"数学博士"},
+  {"id":"harvard-f64716ee09","name":"Master in Design Engineering","level":"master","url":"https://www.harvard.edu/programs/master-in-design-engineering/","aliases":["工程"]},
+  {"id":"harvard-3be9d54bb3","name":"Education Policy and Analysis","level":"master","url":"https://www.harvard.edu/programs/education-policy-and-analysis/"},
+  {"id":"harvard-e6122f9d1b","name":"Business Economics","level":"phd","url":"https://www.harvard.edu/programs/business-economics-2/","aliases":["经济学","商科"]},
+  {"id":"harvard-1d48cab6d5","name":"Law","level":"other","url":"https://www.harvard.edu/programs/law/","aliases":["法学"]},
+  {"id":"harvard-960a286510","name":"Social and Behavioral Sciences","level":"other","url":"https://www.harvard.edu/programs/social-and-behavioral-sciences/"},
+  {"id":"harvard-661554f3a3","name":"Computational Biology and Quantitative Genetics","level":"master","url":"https://www.harvard.edu/programs/computational-biology-and-quantitative-genetics/"}
+]

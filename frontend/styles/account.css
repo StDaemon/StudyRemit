@@ -1,0 +1,65 @@
+body.locked > :not(#app) { display: none !important; }
+body:has(dialog[open]) { overflow: hidden; }
+.workspace-header {
+  display: none;
+}
+
+.sync-issue {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.sync-issue:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 1023px) {
+  .workspace-header {
+    display: flex;
+    align-items: center;
+    min-block-size: 64px;
+    padding-block: 8px;
+  }
+}
+
+#notice {
+  position: fixed;
+  z-index: 5;
+  inset: auto 24px 24px auto;
+  max-inline-size: min(384px, calc(100vw - 48px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+}
+
+dialog {
+  inline-size: min(560px, calc(100% - 40px));
+  max-block-size: calc(100% - 40px);
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 38%);
+}
+
+@media (max-width: 600px) {
+
+  dialog {
+    padding: 24px;
+  }
+}

@@ -1,6 +1,14 @@
-data/
+/data/*
+!/data/catalog/
 *.sqlite*
 *.db
 .env*
 __pycache__/
 .DS_Store
+/.netlify/
+/node_modules/
+/netlify/runtime/
+
+/frontend/dist/
+/output/
+/.playwright-cli/

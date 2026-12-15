@@ -1,0 +1,344 @@
+/* The workspace uses a single reading surface. */
+main aside,
+main article,
+main section {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+main section,
+main .pair,
+main .tiles,
+main #schoolsGrid6 {
+  margin-block: 0 48px;
+}
+
+main :is(.pair, .tiles, #schoolsGrid6) > section {
+  margin: 0;
+}
+
+main section > article {
+  margin-block: 24px 32px;
+}
+
+main article > .pair {
+  margin-block: 16px 24px;
+}
+
+main .line:has(> :is(h2, h3)) {
+  margin-block-end: 16px;
+}
+
+main .line > :is(h2, h3) {
+  margin-block-end: 0;
+}
+
+.workspace-details {
+  margin-block: 16px;
+}
+
+.workspace-details > summary {
+  min-block-size: 44px;
+  padding-block: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.details-content {
+  padding-block: 8px 16px;
+}
+
+main .workspace-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-block: 24px;
+}
+
+.workspace-row h3 {
+  margin-block-end: 4px;
+}
+
+.workspace-row > :first-child {
+  min-inline-size: 0;
+}
+
+.section-actions {
+  margin-block-start: 24px;
+}
+
+body:not([data-page="folder"]) main > div > section {
+  display: none;
+}
+
+.notice {
+  margin-block: 0 32px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.notice :is(b, strong) {
+  color: var(--ink);
+}
+
+.notice button {
+  padding-inline: 8px;
+  background: transparent;
+  color: var(--accent-ink, var(--accent));
+}
+
+.notice button:hover {
+  background: var(--accent-soft);
+}
+
+#fx:not(:empty) {
+  margin-block-start: 16px;
+}
+
+#fx > small {
+  display: block;
+}
+
+.hero > .tag,
+.heroCopy > .tag,
+.hero .globe {
+  display: none;
+}
+
+.hero > button,
+.heroCopy > button {
+  margin-block-start: 12px;
+}
+
+.key-figure {
+  display: block;
+  margin-block: 0 12px;
+  color: var(--ink);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiles,
+.pair,
+.stages6,
+#schoolsGrid6 {
+  display: grid;
+  gap: 24px 32px;
+}
+
+.tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+}
+
+.pair,
+#schoolsGrid6 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+
+.stages6 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  margin-block: 16px 24px;
+}
+
+.tiles strong,
+.stages6 strong,
+#overviewFx6 > strong {
+  display: block;
+  margin-block: 4px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#overviewFx6 > strong {
+  display: inline-block;
+}
+
+.track {
+  block-size: 8px;
+  margin-block: 12px 24px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--line);
+}
+
+.fill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.progress6 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.progress6 strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.progress6 span,
+.delta6 {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.event {
+  margin-block: 16px;
+}
+
+.event > b:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.timeline6 {
+  display: grid;
+  gap: 12px;
+  margin-block: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline6 li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.timeline6 li > span:first-child {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stack6 {
+  display: flex;
+  block-size: 12px;
+  margin-block: 16px 24px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.dot6 {
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-end: 8px;
+  border-radius: 8px;
+}
+
+.allocation-tuition {
+  background: var(--accent);
+}
+
+.allocation-living {
+  background: var(--muted);
+}
+
+.allocation-other {
+  background: var(--line);
+}
+
+@media (max-width: 720px) {
+  main section,
+  main .pair,
+  main .tiles,
+  main #schoolsGrid6 {
+    margin-block-end: 36px;
+  }
+
+  .key-figure {
+    font-size: 32px;
+  }
+}
+
+@media print {
+  body[data-page="compare"] main {
+    display: block;
+  }
+
+  main .notice button {
+    display: none;
+  }
+}
+
+/* Shared workspace navigation for both Vue and the calculator views. */
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 4px 24px;
+  min-width: 0;
+}
+.view-tabs > button {
+  position: relative;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 0;
+  min-height: 44px;
+  font-weight: 500;
+  gap: 4px;
+}
+.view-tabs > button:hover { color: var(--ink); }
+.view-tabs > button[aria-selected="true"] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.view-tabs > button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 8px;
+  background: currentColor;
+}
+.view-tabs > button span { font-weight: 400; }
+.page-turner {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.page-turner > button {
+  padding: 8px;
+  min-width: 40px;
+  min-height: 40px;
+}
+.page-turner > span {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .view-tabs { column-gap: 16px; }
+  .page-turner > button { min-width: 44px; min-height: 44px; }
+}
+@media print {
+  .page-turner, .view-tabs { display: none; }
+}
+
+.paged-list > .page-turner { margin-block-start: 12px; }
+.paged-items .workspace-row { margin-block: 16px; }
+.paged-items .workspace-row h2 { margin-bottom: 4px; }
+@media (max-width: 760px) {
+  .paged-items .workspace-row { gap: 8px; }
+  .paged-items .workspace-row .action-row { gap: 4px; }
+}

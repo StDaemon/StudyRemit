@@ -1,0 +1,21 @@
+[
+  {"id":"oxford-67f1aae709","name":"Honour School of Computer Science","level":"bachelor","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["计算机科学"]},
+  {"id":"oxford-22cf4e1861","name":"Honour School of Computer Science and Philosophy","level":"bachelor","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["计算机科学","哲学"]},
+  {"id":"oxford-39f35f3e61","name":"Honour School of Mathematics and Computer Science","level":"bachelor","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["计算机科学","数学"]},
+  {"id":"oxford-3eb8bdf8da","name":"MSc in Advanced Computer Science","level":"master","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["计算机科学"]},
+  {"id":"oxford-c3af21ce67","name":"MSc Advanced Computer Science (Artificial Intelligence)","level":"master","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["人工智能","计算机科学"]},
+  {"id":"oxford-aebe34ff58","name":"MSc Advanced Computer Science (Foundations of Computer Science)","level":"master","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["计算机科学"]},
+  {"id":"oxford-f6d5f61df0","name":"DPhil in Computer Science (PhD)","level":"phd","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["计算机科学"]},
+  {"id":"oxford-03c6b22d63","name":"MSc in Mathematics and Foundations of Computer Science","level":"master","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["计算机科学","数学"]},
+  {"id":"oxford-1096e94592","name":"MSc in Software Engineering","level":"master","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","zh":"软件工程硕士"},
+  {"id":"oxford-b4d2c66d4b","name":"MSc in Software and Systems Security","level":"master","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html"},
+  {"id":"oxford-596f95bc8a","name":"MSc in Artificial Intelligence for Business","level":"master","url":"https://www.cs.ox.ac.uk/ourstudents/degrees.html","aliases":["人工智能","商科"]},
+  {"id":"oxford-18c9199268","name":"DPhil in Economics","level":"phd","url":"https://www.ox.ac.uk/admissions/graduate/courses/dphil-economics","aliases":["经济学"]},
+  {"id":"oxford-efddd6f2ab","name":"DPhil in Mathematics","level":"phd","url":"https://www.ox.ac.uk/admissions/graduate/courses/dphil-mathematics","aliases":["数学"]},
+  {"id":"oxford-9074da7b52","name":"MSc in Mathematical and Computational Finance","level":"master","url":"https://www.ox.ac.uk/admissions/graduate/courses/msc-mathematical-and-computational-finance","aliases":["金融"]},
+  {"id":"oxford-6f162250fb","name":"MSc in Mathematical Modelling and Scientific Computing","level":"master","url":"https://www.ox.ac.uk/admissions/graduate/courses/msc-mathematical-modelling-and-scientific-computing"},
+  {"id":"oxford-ec5a0921be","name":"DPhil in Computer Science","level":"phd","url":"https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science","aliases":["计算机科学"]},
+  {"id":"oxford-68653b7e42","name":"MSc in Statistical Science","level":"master","url":"https://www.ox.ac.uk/admissions/graduate/courses/msc-statistical-science"},
+  {"id":"oxford-5508b44131","name":"MSc in Law and Finance","level":"master","url":"https://www.ox.ac.uk/admissions/graduate/courses/msc-law-and-finance","aliases":["金融","法学"]},
+  {"id":"oxford-01cc6c0d78","name":"MSc in Taxation","level":"master","url":"https://www.ox.ac.uk/admissions/graduate/courses/msc-taxation"}
+]

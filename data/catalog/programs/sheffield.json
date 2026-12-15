@@ -1,0 +1,22 @@
+[
+  {"id":"sheffield-bb01a04ce4","name":"Business Analytics","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/business-analytics-msc","zh":"商业分析硕士","aliases":["MSBA"]},
+  {"id":"sheffield-3c98f7c698","name":"East Asian Business","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/east-asian-business-msc","aliases":["商科"]},
+  {"id":"sheffield-2406213288","name":"Management and International Business","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/management-and-international-business-msc","aliases":["国际商务","管理学","商科"]},
+  {"id":"sheffield-bca87a45fa","name":"MBA (Master of Business Administration)","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/mba-master-business-administration-mba","aliases":["工商管理","商科"]},
+  {"id":"sheffield-2ff8712271","name":"Business Finance and Economics","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/business-finance-and-economics-msc","aliases":["经济学","商科","金融"]},
+  {"id":"sheffield-73fdf26a64","name":"Business and Organisational Psychology","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/business-and-organisational-psychology-msc","aliases":["心理学","商科"]},
+  {"id":"sheffield-b0421e0d53","name":"International Management","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/international-management-msc","aliases":["管理学"]},
+  {"id":"sheffield-22703474e8","name":"International Marketing and Management","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/international-marketing-and-management-msc","aliases":["管理学","市场营销"]},
+  {"id":"sheffield-cfc004e0d7","name":"Strategic Marketing and Branding","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/strategic-marketing-and-branding-msc","aliases":["市场营销"]},
+  {"id":"sheffield-d4f7f66dd9","name":"Management","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/management-msc","zh":"管理学硕士"},
+  {"id":"sheffield-dfc3673d6f","name":"Finance and Accounting","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/finance-and-accounting-msc","aliases":["会计","金融"]},
+  {"id":"sheffield-ee75ae2816","name":"Information Systems Management","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/information-systems-management-msc","aliases":["信息系统","管理学"]},
+  {"id":"sheffield-97e09f32c4","name":"Financial Technology and Innovation","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/financial-technology-and-innovation-msc","aliases":["金融科技"]},
+  {"id":"sheffield-e40c6c1688","name":"Money, Banking and Finance","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/money-banking-and-finance-msc","aliases":["金融"]},
+  {"id":"sheffield-82a71daf18","name":"Economics","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/economics-msc","zh":"经济学硕士"},
+  {"id":"sheffield-ad568795dd","name":"Creative and Cultural Industries Management","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/creative-and-cultural-industries-management-msc","aliases":["管理学"]},
+  {"id":"sheffield-d3b657f247","name":"Music, Management and Innovation","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/music-management-and-innovation-ma","aliases":["管理学"]},
+  {"id":"sheffield-1347ff0487","name":"Cultural Heritage","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/cultural-heritage-ma"},
+  {"id":"sheffield-02af14d03d","name":"Finance","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/finance-msc","zh":"金融硕士","aliases":["MFin","MSc Finance"]},
+  {"id":"sheffield-730e873fc3","name":"Logistics and Supply Chain Management","level":"master","url":"https://sheffield.ac.uk/postgraduate/taught/courses/2027/logistics-and-supply-chain-management-msc","aliases":["管理学"]}
+]

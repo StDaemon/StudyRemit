@@ -1,0 +1,18 @@
+[
+  {"id":"purdue-2688b3a4c0","name":"Accounting","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/","zh":"会计本科"},
+  {"id":"purdue-ae5f1de08b","name":"Actuarial Science","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-eeca152e8e","name":"Aeronautical and Astronautical Engineering","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-c294eeea11","name":"Aeronautical Engineering Technology","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-e93a07b54b","name":"Agribusiness","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-c75a50dd9a","name":"Agricultural Economics","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/","aliases":["经济学"]},
+  {"id":"purdue-cf08c703dc","name":"Agricultural Education","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/","aliases":["教育学"]},
+  {"id":"purdue-73e72f886a","name":"Agricultural Engineering","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-25ec7ea23e","name":"Agricultural Engineering Technology and Management","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/","aliases":["管理学"]},
+  {"id":"purdue-24b5b00e41","name":"Animal Sciences","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-a41dd925e2","name":"Animation and Visual Effects","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-59fbd3d15b","name":"Anthropology","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-a7014e9fb0","name":"Aquatic Sciences","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"},
+  {"id":"purdue-4473518af5","name":"Artificial Intelligence (Liberal Arts)","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/","aliases":["人工智能"]},
+  {"id":"purdue-aa1dda8873","name":"Artificial Intelligence (Science)","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/","aliases":["人工智能"]},
+  {"id":"purdue-424714ef0f","name":"Astrophysics","level":"bachelor","url":"https://admissions.purdue.edu/academics/majors/"}
+]

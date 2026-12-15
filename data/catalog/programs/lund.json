@@ -1,0 +1,16 @@
+[
+  {"id":"lund-c0b9e829ec","name":"Applied Computational Science","level":"master","url":"https://www.ai.lu.se/education/master"},
+  {"id":"lund-fe8e0c8d9a","name":"Cognitive Science","level":"master","url":"https://www.ai.lu.se/education/master"},
+  {"id":"lund-e70f8277c5","name":"Computational Science","level":"master","url":"https://www.ai.lu.se/education/master"},
+  {"id":"lund-f9fcb0afde","name":"Data Analytics and Business Economics","level":"master","url":"https://www.ai.lu.se/education/master","aliases":["经济学","商科"]},
+  {"id":"lund-6e1a5e328c","name":"Machine Learning, Systems and Control","level":"master","url":"https://www.ai.lu.se/education/master","aliases":["机器学习"]},
+  {"id":"lund-42c9c64bcd","name":"Social Scientific Data Analysis","level":"master","url":"https://www.ai.lu.se/education/master"},
+  {"id":"lund-f1be7af464","name":"Computational Science, Scientific Computing - Master Programme","level":"master","url":"https://www.lunduniversity.lu.se/study/computational-science-scientific-computing-master-programme-NABER-BEMA"},
+  {"id":"lund-430e459091","name":"Applied Computational Science, Earth and Environmental Science - Master Programme","level":"master","url":"https://www.lunduniversity.lu.se/study/applied-computational-science-earth-and-environmental-science-master-programme-NATBV-TBMG"},
+  {"id":"lund-0837f29d7a","name":"Machine Learning, Systems and Control - Master's Programme","level":"master","url":"https://www.lunduniversity.lu.se/study/machine-learning-systems-and-control-masters-programme-TAMSR"},
+  {"id":"lund-cbca9aecf4","name":"Economics - Master's Programme (Two Years)","level":"master","url":"https://www.lunduniversity.lu.se/study/economics-masters-programme-two-years-EAECO","aliases":["经济学"]},
+  {"id":"lund-e57b68ce39","name":"Applied Computational Science, Chemistry - Master Programme","level":"master","url":"https://www.lunduniversity.lu.se/study/applied-computational-science-chemistry-master-programme-NATBV-TAKM"},
+  {"id":"lund-c71cc2d2f5","name":"Computational Science, Geoscience - Master Programme","level":"master","url":"https://www.lunduniversity.lu.se/study/computational-science-geoscience-master-programme-NABER-BEGE"},
+  {"id":"lund-6b26079267","name":"Accounting and Finance - Master's Programme (One Year)","level":"master","url":"https://www.lunduniversity.lu.se/study/accounting-and-finance-masters-programme-one-year-EAGAF","aliases":["金融","会计"]},
+  {"id":"lund-52f3c9250b","name":"Finance - Master's Programme (One Year)","level":"master","url":"https://www.lunduniversity.lu.se/study/finance-masters-programme-one-year-EAGFN","aliases":["金融"]}
+]

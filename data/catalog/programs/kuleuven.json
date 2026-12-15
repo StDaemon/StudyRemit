@@ -1,0 +1,15 @@
+[
+  {"id":"kuleuven-a25b53aa4a","name":"Master of Artificial Intelligence","level":"master","url":"https://www.kuleuven.be/programmes/master-artificial-intelligence/index.html","zh":"人工智能硕士","aliases":["AI"]},
+  {"id":"kuleuven-23a74266b7","name":"Master of Statistics and Data Science","level":"master","url":"https://onderwijsaanbod.kuleuven.be/opleidingen/n/SC_58942261","aliases":["数据科学","统计学"]},
+  {"id":"kuleuven-b92df699ee","name":"Bachelor of Business Administration","level":"bachelor","url":"https://www.kuleuven.be/opleidingen/programmes/bachelor-business-administration/index.html","zh":"工商管理本科"},
+  {"id":"kuleuven-86a738bf4f","name":"Master of Business Economics","level":"master","url":"https://www.kuleuven.be/programmes/master-business-economics/index.html","aliases":["经济学","商科"]},
+  {"id":"kuleuven-715f06a644","name":"Master of Engineering: Computer Science","level":"master","url":"https://www.kuleuven.be/programmes/master-engineering-computer-science/index.html","aliases":["计算机科学","工程"]},
+  {"id":"kuleuven-5eb1387cc2","name":"Master of Business and Information Systems Engineering","level":"master","url":"https://www.kuleuven.be/programmes/master-business-information-systems-engineering/index.html","aliases":["工程","商科"]},
+  {"id":"kuleuven-165a24cdb9","name":"Master of Mathematical Engineering","level":"master","url":"https://www.kuleuven.be/opleidingen/programmes/master-mathematical-engineering/index.html","aliases":["工程"]},
+  {"id":"kuleuven-86873e149e","name":"Master of Economics","level":"master","url":"https://www.kuleuven.be/programmes/master-economics/index.html","aliases":["经济学"]},
+  {"id":"kuleuven-5a869dc8bd","name":"Master of Information Management","level":"master","url":"https://www.kuleuven.be/programmes/master-information-management/index.html","aliases":["管理"]},
+  {"id":"kuleuven-ad73c70807","name":"Master of Advanced Studies in Economics","level":"master","url":"https://www.kuleuven.be/programmes/master-advanced-studies-economics/index.html","aliases":["经济学"]},
+  {"id":"kuleuven-24cabd7752","name":"Master of Business Engineering","level":"master","url":"https://www.kuleuven.be/programmes/master-business-engineering/index.html","aliases":["工程","商科"]},
+  {"id":"kuleuven-6690e0b261","name":"Master of Business Administration (Brussels)","level":"master","url":"https://www.kuleuven.be/opleidingen/programmes/master-business-administration/brussels/index.html","aliases":["商科"]},
+  {"id":"kuleuven-022a4bf346","name":"Master of Management Engineering","level":"master","url":"https://www.kuleuven.be/programmes/master-management-engineering/index.html","aliases":["工程","管理"]}
+]

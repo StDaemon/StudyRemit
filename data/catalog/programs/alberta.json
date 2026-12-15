@@ -1,0 +1,10 @@
+[
+  {"id":"alberta-a4168fe001","name":"Modelling, Data + Predictions (MDP)","level":"master","url":"https://www.ualberta.ca/en/mathematical-and-statistical-sciences/graduate-studies/index.html"},
+  {"id":"alberta-c0c17b412a","name":"Master of Management Analytics","level":"master","url":"https://www.ualberta.ca/en/graduate-programs/master-of-management-analytics-business.html","aliases":["管理学"]},
+  {"id":"alberta-690ad426b2","name":"Master of Business Administration","level":"master","url":"https://www.ualberta.ca/en/graduate-programs/master-of-business-administration-business.html","zh":"工商管理硕士","aliases":["MBA"]},
+  {"id":"alberta-c516b022d7","name":"Master of Science (Computing Science)","level":"master","url":"https://www.ualberta.ca/en/graduate-programs/master-of-science-computing-science.html"},
+  {"id":"alberta-61ec5533e9","name":"Master of Arts in Economics","level":"master","url":"https://www.ualberta.ca/en/economics/graduate-programs/master-of-arts-in-economics.html","aliases":["经济学"]},
+  {"id":"alberta-3a66d43b2c","name":"Master of Accounting (Business)","level":"master","url":"https://www.ualberta.ca/en/graduate-programs/master-of-accounting-business.html","aliases":["商科","会计"]},
+  {"id":"alberta-23fc22e368","name":"Master of Financial Management (Business)","level":"master","url":"https://www.ualberta.ca/en/graduate-programs/master-of-financial-management-business.html","aliases":["管理","金融","商科"]},
+  {"id":"alberta-038464e709","name":"Executive Master of Business Administration (Business)","level":"master","url":"https://www.ualberta.ca/en/graduate-programs/executive-master-of-business-administration-business.html","aliases":["商科"]}
+]

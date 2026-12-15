@@ -1,0 +1,15 @@
+[
+  {"id":"unsw-cb26d43b98","name":"Master of Commerce","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-commerce"},
+  {"id":"unsw-7cde64cfa4","name":"Master of Commerce (Extension)","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-commerce-extension"},
+  {"id":"unsw-7da54de8c4","name":"Master of Data Science and Decisions","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-data-science-and-decisions","aliases":["数据科学"]},
+  {"id":"unsw-fac766faaf","name":"Master of Information Technology","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-information-technology"},
+  {"id":"unsw-a8099b531a","name":"AGSM Master of Business Administration (Finance)","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/agsm-mbax-master-of-business-administration-online-finance","aliases":["工商管理","商科","金融"]},
+  {"id":"unsw-c2a715b74e","name":"Bachelor of Information Systems / Computer Science","level":"bachelor","url":"https://www.unsw.edu.au/study/undergraduate/bachelor-of-information-systems-computer-science","aliases":["信息系统","计算机科学"]},
+  {"id":"unsw-86873e149e","name":"Master of Economics","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-economics","aliases":["经济学"]},
+  {"id":"unsw-d0f7c1b20e","name":"Master of Science in Health Data Science","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-science","aliases":["数据科学"]},
+  {"id":"unsw-6a668012d0","name":"Master of Engineering Science","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-engineering-science","aliases":["工程"]},
+  {"id":"unsw-77a248ad03","name":"Master of Applied Economics","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-applied-economics","aliases":["经济学"]},
+  {"id":"unsw-b1fae023b4","name":"AGSM Master of Business Administration","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/agsm-mba-master-of-business-administration","aliases":["商科"]},
+  {"id":"unsw-232fad1750","name":"Master of Finance","level":"master","url":"https://www.unsw.edu.au/study/postgraduate/master-of-finance","aliases":["金融"]},
+  {"id":"unsw-66d981a6c0","name":"Bachelor of Commerce / Law","level":"bachelor","url":"https://www.unsw.edu.au/study/undergraduate/bachelor-of-commerce-law","aliases":["法学"]}
+]

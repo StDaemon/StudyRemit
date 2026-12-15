@@ -1,0 +1,10 @@
+[
+  {"id":"korea-2209c6413b","name":"Korea MBA","level":"master","url":"https://biz.korea.ac.kr/eng/mba/"},
+  {"id":"korea-5b9eda1630","name":"Executive MBA","level":"master","url":"https://biz.korea.ac.kr/eng/mba/"},
+  {"id":"korea-2131b9d57c","name":"Finance MBA","level":"master","url":"https://biz.korea.ac.kr/eng/mba/","aliases":["金融"]},
+  {"id":"korea-dcab4996c8","name":"Global MBA","level":"master","url":"https://biz.korea.ac.kr/eng/mba/"},
+  {"id":"korea-8c0cd0f4bc","name":"CEMS Global MIM","level":"master","url":"https://biz.korea.ac.kr/eng/mba/"},
+  {"id":"korea-7ad9ab6a12","name":"KUBS-DBA","level":"phd","url":"https://biz.korea.ac.kr/eng/mba/"},
+  {"id":"korea-cd5dfe1adf","name":"International Commerce","level":"phd","url":"https://int.korea.ac.kr/kuis_ko/grad/doctor.do"},
+  {"id":"korea-bcb1819d5b","name":"Korean Studies","level":"phd","url":"https://int.korea.ac.kr/kuis_ko/grad/doctor.do"}
+]

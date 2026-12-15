@@ -1,0 +1,22 @@
+[
+  {"id":"umich-e5c560ea7f","name":"B.S.E. in Aerospace Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/"},
+  {"id":"umich-71b0126131","name":"B.S.E. in Biomedical Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"生物医学工程本科"},
+  {"id":"umich-4c470fac7e","name":"B.S.E. in Chemical Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"化学工程本科"},
+  {"id":"umich-9a23b01415","name":"B.S.E. in Civil Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"土木工程本科"},
+  {"id":"umich-7f7b7bc810","name":"B.S.E. in Climate and Meteorology","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/"},
+  {"id":"umich-cb55be8d9d","name":"B.S.E. in Computer Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"计算机工程本科"},
+  {"id":"umich-eaf057fc1f","name":"B.S.E. in Computer Science","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"计算机科学本科","aliases":["CS","BSCS"]},
+  {"id":"umich-6615aefd18","name":"B.S.E. in Data Science","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"数据科学本科"},
+  {"id":"umich-2412f53bda","name":"B.S.E. in Electrical Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"电气工程本科"},
+  {"id":"umich-9f2bc0b957","name":"B.S.E. in Engineering Physics","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","aliases":["物理学"]},
+  {"id":"umich-c548ed347b","name":"B.S.E. in Environmental Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"环境工程本科"},
+  {"id":"umich-39ae01066e","name":"B.S.E. in Industrial and Operations Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/"},
+  {"id":"umich-2f22252785","name":"B.S.E. in Materials Science and Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/"},
+  {"id":"umich-855991dae2","name":"B.S.E. in Mechanical Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","zh":"机械工程本科"},
+  {"id":"umich-54232897a6","name":"B.S.E. in Naval Architecture and Marine Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/","aliases":["建筑学"]},
+  {"id":"umich-5ab207bda5","name":"B.S.E. in Nuclear Engineering and Radiological Sciences","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/"},
+  {"id":"umich-6093f332ab","name":"B.S.E. in Robotics","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/"},
+  {"id":"umich-f5dd72ef96","name":"B.S.E. in Space Science and Engineering","level":"bachelor","url":"https://bulletin.engin.umich.edu/ug-ed/degrees/"},
+  {"id":"umich-42c5214824","name":"MS in Industrial and Operations Engineering","level":"master","url":"https://bulletin.engin.umich.edu/wp-content/uploads/sites/306/2026/01/CoEBulletinPDF_2025-2026.pdf#page=499"},
+  {"id":"umich-75871953c4","name":"MSE in Industrial and Operations Engineering","level":"master","url":"https://bulletin.engin.umich.edu/wp-content/uploads/sites/306/2026/01/CoEBulletinPDF_2025-2026.pdf#page=499"}
+]

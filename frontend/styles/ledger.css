@@ -1,0 +1,214 @@
+.ledger-view {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.ledger-heading,
+.ledger-payment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.ledger-heading {
+  margin-bottom: 20px;
+}
+
+.ledger-heading h2,
+.ledger-view .tiles {
+  margin: 0;
+}
+
+.ledger-heading span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ledger-heading button {
+  margin-inline-start: auto;
+}
+
+.ledger-view .tiles {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ledger-view .tiles section:last-child {
+  text-align: end;
+}
+
+.ledger-view .track {
+  margin-block: 16px 24px;
+}
+
+#ledger-tabs {
+  margin-bottom: 20px;
+}
+
+#ledger-transfers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+#ledger-entry {
+  display: contents;
+}
+
+#ledger-entry > .line {
+  grid-column: 1;
+  grid-row: 1;
+  justify-content: start;
+  margin: 0;
+  gap: 4px 16px;
+  min-block-size: 40px;
+}
+
+#ledger-entry > .line strong {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#transfer-pagination {
+  grid-area: 1 / 2;
+}
+
+#transfer-pagination button {
+  padding: 8px;
+}
+
+.ledger-payment,
+#ledger-entry > .workspace-details {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.ledger-payment {
+  justify-content: space-between;
+}
+
+.ledger-payment p {
+  margin: 0;
+}
+
+.ledger-payment p + p {
+  margin-top: 8px;
+}
+
+/* Keep the payment and planned amount in view while editing. Switching
+   tabs restores the overall balance without dismissing the draft. */
+.ledger-view:has(#ledger-transfers:not([hidden]) #ledger-entry > details:first-of-type[open]) > :is(.tiles, .track),
+#ledger-entry:has(> details:first-of-type[open]) :is(.ledger-payment button, .delta6, .data-facts ~ .ledger-actual) {
+  display: none;
+}
+
+#ledger-entry .details-content {
+  padding-block: 0;
+}
+
+#ledger-entry .formgrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  margin-block: 8px 12px;
+  gap: 12px 16px;
+  align-items: end;
+}
+
+#ledger-entry .workspace-details .workspace-details {
+  margin-block: 8px;
+}
+
+#ledger-entry .formgrid :is(input, select) {
+  min-inline-size: 0;
+}
+
+#ledger-library .event {
+  margin-block: 16px;
+}
+
+#ledger-library .action-row input {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+}
+
+#ledger-library > p,
+.ledger-list {
+  font-size: 14px;
+}
+
+#ledger-library > p {
+  color: var(--muted);
+}
+
+@container (max-width: 560px) {
+  .ledger-heading {
+    gap: 4px 12px;
+    margin-bottom: 8px;
+  }
+
+  .ledger-view .track {
+    margin-block: 12px 16px;
+  }
+
+  .ledger-view .tiles {
+    gap: 12px;
+  }
+
+  .ledger-view .tiles strong {
+    font-size: 16px;
+  }
+
+  #ledger-tabs {
+    margin-bottom: 12px;
+  }
+
+  #ledger-entry > .line {
+    gap: 4px 8px;
+  }
+
+  .ledger-payment {
+    font-size: 14px;
+    gap: 16px;
+  }
+
+  .ledger-payment button {
+    width: 100%;
+    min-block-size: 44px;
+  }
+
+  #ledger-entry .formgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #ledger-entry .formgrid > :last-child,
+  #ledger-entry .workspace-details .workspace-details .formgrid > * {
+    grid-column: 1 / -1;
+  }
+
+  #ledger-entry .formgrid > label {
+    gap: 4px;
+  }
+
+  #ledger-entry .formgrid :is(input, select) {
+    padding-inline: 8px;
+  }
+
+  #ledger-entry .action-row {
+    gap: 8px;
+  }
+
+  #ledger-entry .action-row button {
+    min-block-size: 44px;
+    padding-inline: 12px;
+  }
+}
+
+@container (max-width: 320px) {
+  #ledger-entry .formgrid > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+}

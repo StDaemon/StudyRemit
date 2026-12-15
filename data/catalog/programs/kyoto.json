@@ -1,0 +1,10 @@
+[
+  {"id":"kyoto-84b178a52d","name":"Undergraduate International Course Program of Civil Engineering","level":"bachelor","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs","aliases":["土木工程"]},
+  {"id":"kyoto-468d7e420f","name":"Joint Degree Master of Arts Program in Transcultural Studies (JDTS)","level":"master","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs"},
+  {"id":"kyoto-3040ba9a86","name":"International Graduate Programme for East Asia Sustainable Economic Development Studies","level":"other","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs"},
+  {"id":"kyoto-9329ada734","name":"International Joint Master Degree Program in Global Markets, Local Creativities","level":"master","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs"},
+  {"id":"kyoto-1330df963d","name":"International Course in Management of Civil Infrastructure in the Department of Civil and Earth Resources Engineering","level":"other","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs","aliases":["管理学"]},
+  {"id":"kyoto-b706d16c11","name":"International Course in Urban and Regional Development in the Department of Urban Management","level":"other","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs","aliases":["管理学"]},
+  {"id":"kyoto-e30f27c4d4","name":"Integrated Engineering Course, Human Security Engineering Field","level":"other","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs"},
+  {"id":"kyoto-5f5171b165","name":"International Course in Primatology and Wildlife Research","level":"other","url":"https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/english-taught-degree-programs"}
+]

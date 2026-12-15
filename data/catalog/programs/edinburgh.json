@@ -1,0 +1,22 @@
+[
+  {"id":"edinburgh-31ae0960ff","name":"Accounting and Business MA (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/189-accounting-and-business","aliases":["会计","商科"]},
+  {"id":"edinburgh-e54563b632","name":"Accounting and Finance MA (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/464-accounting-and-finance","aliases":["会计与金融","会计","金融"]},
+  {"id":"edinburgh-cc27dcda0d","name":"Acoustics and Music Technology BSc (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/655-acoustics-and-music-technology"},
+  {"id":"edinburgh-2baba4750c","name":"Anatomy and Development BSc (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/656-anatomy-and-development"},
+  {"id":"edinburgh-783add16e4","name":"Ancient and Medieval History MA (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/373-ancient-and-medieval-history","aliases":["历史学"]},
+  {"id":"edinburgh-834a6b2619","name":"Ancient History MA (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/302-ancient-history","aliases":["历史学"]},
+  {"id":"edinburgh-31fe833a1a","name":"Animation BA (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/495-animation"},
+  {"id":"edinburgh-d6155596f4","name":"Applied Mathematics BSc (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/429-applied-mathematics","aliases":["数学"]},
+  {"id":"edinburgh-09a91a8d7e","name":"Applied Mathematics MMath (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/662-applied-mathematics","aliases":["数学"]},
+  {"id":"edinburgh-5e12f1d410","name":"Applied Sport Science BSc (Hons)","level":"bachelor","url":"https://study.ed.ac.uk/programmes/undergraduate/114-applied-sport-science"},
+  {"id":"edinburgh-f395315a7d","name":"Data Science MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/2026/902-data-science","aliases":["数据科学"]},
+  {"id":"edinburgh-6c487784cf","name":"Computer Science MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/110-computer-science","aliases":["计算机科学"]},
+  {"id":"edinburgh-e3684afdf4","name":"Mathematical Economics and Econometrics MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/1003-mathematical-economics-and-econometrics","aliases":["经济学"]},
+  {"id":"edinburgh-64cf714f2f","name":"Statistics with Artificial Intelligence MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/1153-statistics-with-artificial-intelligence","aliases":["统计","人工智能"]},
+  {"id":"edinburgh-f58c54a60d","name":"Accounting and Financial Management MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/1126-accounting-and-financial-management","aliases":["管理","金融","会计"]},
+  {"id":"edinburgh-69df078f39","name":"Finance and Investment MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/1128-finance-and-investment","aliases":["金融"]},
+  {"id":"edinburgh-e8ddb3516e","name":"Finance, Technology and Policy MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/966-finance-technology-and-policy","aliases":["金融"]},
+  {"id":"edinburgh-677e231103","name":"Marketing MSc","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/638-marketing","aliases":["市场营销"]},
+  {"id":"edinburgh-e105f1bbf3","name":"Business Administration, Master of MBA","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/267-business-administration-master-of","aliases":["商科","工商管理"]},
+  {"id":"edinburgh-1efc88122b","name":"International Banking Law and Finance LLM","level":"master","url":"https://study.ed.ac.uk/programmes/postgraduate-taught/859-international-banking-law-and-finance","aliases":["金融","法学"]}
+]

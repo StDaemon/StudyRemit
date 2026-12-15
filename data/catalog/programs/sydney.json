@@ -1,0 +1,17 @@
+[
+  {"id":"sydney-2be9009f9b","name":"Bachelor of Commerce","level":"bachelor","url":"https://www.sydney.edu.au/courses/courses/uc/bachelor-of-commerce0.html"},
+  {"id":"sydney-e6d26ebbb2","name":"Master of Computer Science","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-computer-science.html","zh":"计算机科学硕士","aliases":["MSCS","MSc CS"]},
+  {"id":"sydney-517db04ec1","name":"Master of Business Administration (Technology and Digital Strategy)","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-business-administration-technology-and-digital-strategy.html","aliases":["工商管理","商科"]},
+  {"id":"sydney-78aa84c617","name":"Master of Computer Science (advanced entry)","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-computer-science-advanced-entry.html","aliases":["计算机科学"]},
+  {"id":"sydney-006b3d06bc","name":"Master of Data Science","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-data-science0.html","zh":"数据科学硕士","aliases":["MSDS"]},
+  {"id":"sydney-fe6541c897","name":"Doctor of Philosophy (Science)","level":"phd","url":"https://www.sydney.edu.au/courses/courses/pr/doctor-of-philosophy-science0.html","aliases":["哲学"]},
+  {"id":"sydney-cb26d43b98","name":"Master of Commerce","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-commerce0.html"},
+  {"id":"sydney-e0ad451c6b","name":"Master of Cybersecurity","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-cybersecurity.html"},
+  {"id":"sydney-d1b5ab2a05","name":"Bachelor of Economics and Bachelor of Laws","level":"bachelor","url":"https://www.sydney.edu.au/courses/courses/uc/bachelor-of-economics-and-bachelor-of-laws.html","aliases":["经济学"]},
+  {"id":"sydney-17e04d04ac","name":"Bachelor of Economics","level":"bachelor","url":"https://www.sydney.edu.au/courses/courses/uc/bachelor-of-economics.html","zh":"经济学本科"},
+  {"id":"sydney-38665b17c1","name":"Bachelor of Economics and Bachelor of Arts","level":"bachelor","url":"https://www.sydney.edu.au/courses/courses/uc/bachelor-of-economics-and-bachelor-of-arts.html","aliases":["经济学"]},
+  {"id":"sydney-b7d691b098","name":"Master of Teaching (Secondary)","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-teaching-secondary.html"},
+  {"id":"sydney-04c92dc88c","name":"Master of Education","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-education.html","zh":"教育学硕士"},
+  {"id":"sydney-109f43cf22","name":"Master of Global Health","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-global-health.html"},
+  {"id":"sydney-f5b528bc11","name":"Master of Laws","level":"master","url":"https://www.sydney.edu.au/courses/courses/pc/master-of-laws.html"}
+]

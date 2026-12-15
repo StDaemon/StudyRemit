@@ -1,0 +1,1 @@
+"""StudyRemit application backend."""

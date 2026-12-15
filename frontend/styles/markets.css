@@ -1,0 +1,208 @@
+/* Exchange rates */
+#market-screen {
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+#market-screen > .line:first-child {
+  margin-block-end: 20px;
+}
+#marketStatus:empty {
+  display: none;
+}
+.market-reference {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-block-end: 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.market-reference strong {
+  font-size: 24px;
+  color: var(--ink);
+}
+.market-reference span:last-child {
+  margin-inline-start: auto;
+}
+.market-bank {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr) 156px 116px;
+  gap: 4px 16px;
+  padding-block: 8px;
+  align-items: center;
+}
+.market-bank > :nth-child(2),
+.market-bank > :nth-child(4) {
+  text-align: end;
+}
+.market-bank > :nth-child(3) {
+  margin-inline-start: 12px;
+}
+.market-bank > :last-child:not(:nth-child(4)) {
+  justify-self: end;
+}
+.market-bank button {
+  padding-inline: 12px;
+}
+#market-more summary {
+  cursor: pointer;
+}
+#market-series,
+#market-tool {
+  max-inline-size: 520px;
+}
+#market-screen .formgrid {
+  max-inline-size: 520px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin-block: 12px 16px;
+}
+#market-screen .formgrid :is(input,select) {
+  min-inline-size: 0;
+}
+#market-alerts .data-facts,
+#wiseResult:not(:empty) {
+  margin-block-start: 12px;
+}
+#market-alerts .event p {
+  margin-block: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+#market-history .action-row {
+  gap: 8px;
+}
+#market-history [aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+#market-history #curve {
+  max-inline-size: 680px;
+  margin-block: 16px;
+  font-size: 14px;
+}
+#market-history #curve :is(.summary61, p, output) {
+  margin-block: 4px;
+}
+#market-history .plot6 {
+  margin-block: 12px;
+}
+#market-more {
+  font-size: 14px;
+}
+#market-more :is(th,td):last-child {
+  padding-inline-end: 0;
+}
+#market-more .scroll {
+  margin-block-end: 16px;
+}
+#market-more .event p {
+  margin: 4px 0;
+}
+@container (max-width: 760px) {
+  .market-bank {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+    gap: 4px 12px;
+  }
+  .market-bank > :nth-child(3) {
+    grid-column: 1;
+    margin: 0;
+  }
+  .market-bank > :nth-child(4) {
+    grid-column: 2;
+  }
+  .market-bank > :nth-child(5) {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+  #bankAnchor {
+    display: none;
+  }
+}
+@container (max-width: 560px) {
+  #market-screen > .line:first-child {
+    margin-block-end: 16px;
+  }
+  #market-tabs {
+    justify-content: space-between;
+    gap: 4px;
+    inline-size: 100%;
+  }
+  #market-tabs button {
+    padding-inline: 0;
+  }
+  :is(#market-references,#market-monitor) :is(table, tbody) {
+    display: block;
+  }
+  :is(#market-references,#market-monitor) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+  :is(#market-references,#market-monitor) tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 4px 12px;
+    padding-block: 12px;
+  }
+  :is(#market-references,#market-monitor) td {
+    padding: 0;
+  }
+  :is(#market-references,#market-monitor) td:first-child {
+    font-weight: 600;
+  }
+  :is(#market-references,#market-monitor) td:nth-child(2) {
+    text-align: end;
+  }
+  :is(#market-references,#market-monitor) td:nth-child(n+3) {
+    grid-column: 1 / -1;
+    color: var(--muted);
+  }
+  #market-history button {
+    padding-inline: 4px;
+  }
+  .market-reference {
+    gap: 4px 8px;
+    margin-block-end: 12px;
+  }
+  .market-reference span:last-child {
+    flex-basis: 100%;
+  }
+  .market-bank {
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 4px 8px;
+  }
+  .market-bank > :nth-child(3) {
+    grid-column: 1;
+  }
+  .market-bank > :nth-child(4) {
+    grid-column: 1;
+    text-align: start;
+  }
+  .market-bank > :nth-child(5) {
+    grid-area: 2 / 2 / 4 / 3;
+  }
+  .market-bank button {
+    padding-inline: 8px;
+  }
+  #market-history [data-days] {
+    flex: 1;
+  }
+  #market-history .text-button {
+    margin-inline-start: auto;
+  }
+  #market-alerts .action-row {
+    gap: 8px;
+  }
+  #market-alerts .action-row button {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 600px) {
+  .market-bank {
+    padding-block: 4px;
+  }
+}

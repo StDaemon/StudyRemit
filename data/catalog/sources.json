@@ -1,0 +1,10 @@
+{
+  "edition": "QS World University Rankings 2027",
+  "asOf": "2026-12-15",
+  "ranking": "https://www.topuniversities.com/qs-top-uni-wur",
+  "corrections": "https://www.topuniversities.com/rankings-release-summaries/world-university-rankings-2027-release-summary",
+  "maxRank": 100,
+  "universityCount": 102,
+  "programmeSource": "Individual programme or university directory in each record's url field",
+  "policies": "School fees and payment pages linked in payment-policies.json"
+}
