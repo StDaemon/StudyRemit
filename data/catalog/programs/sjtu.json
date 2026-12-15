@@ -1,0 +1,6 @@
+[
+  {"id":"sjtu-fc46debe43","name":"Mechanical Engineering Program","level":"bachelor","url":"https://gc.sjtu.edu.cn/academics/undergraduate-program/degrees-programs/mechanical-engineering-program/","aliases":["机械工程"]},
+  {"id":"sjtu-310e60e371","name":"Electrical and Computer Engineering Program","level":"bachelor","url":"https://gc.sjtu.edu.cn/academics/undergraduate-program/degrees-programs/electrical-and-computer-engineering/","aliases":["计算机工程"]},
+  {"id":"sjtu-02ac94a24f","name":"Data Science and Big Data Technology","level":"bachelor","url":"https://gc.sjtu.edu.cn/academics/undergraduate-program/degrees-programs/data-science-and-big-data-technology/","aliases":["数据科学"]},
+  {"id":"sjtu-5bdf00a892","name":"Computer Science and Technology","level":"bachelor","url":"https://gc.sjtu.edu.cn/academics/undergraduate-program/degrees-programs/computer-science-and-technology/","aliases":["计算机科学"]}
+]

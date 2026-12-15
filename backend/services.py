@@ -23,6 +23,10 @@ def handle(connection, operation, data, name, admin):
         alerts.check_alerts(connection, market.JOBS)
         return {
             "feeds": alerts.observations(connection, market.JOBS),
+            "bankSources": {
+                key: {**bank, "automatic": key in market.JOBS}
+                for key, bank in market.RETAIL_BANKS.items()
+            },
             "alerts": rows(
                 connection,
                 "SELECT a.*, EXISTS(SELECT 1 FROM dismissed_alerts d WHERE d.owner=a.owner "

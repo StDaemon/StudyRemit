@@ -33,3 +33,17 @@ class AutomaticRefresh(unittest.TestCase):
                 self.assertEqual(cycle(187300),['test merchant'])
                 self.assertEqual(state()['error'],'')
                 self.assertEqual(json.loads(state()['payload'])['pct'],2.3)
+
+    def test_bank_priority_keeps_room_for_other_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def connect():
+                db = sqlite3.connect(Path(tmp) / 'batch.db')
+                db.row_factory = sqlite3.Row
+                return db
+            with closing(connect()) as db:
+                db.executescript(storage.SCHEMA_PATH.read_text(encoding='utf-8'))
+            jobs = {name: (lambda: {'ok': True}, 900)
+                    for name in ['History', 'Fee test', 'CMB', 'CITIC', 'CCB']}
+            with patch.dict(market.JOBS, jobs, clear=True):
+                self.assertEqual(market.refresh_due(connect, limit=3), ['CMB', 'CITIC', 'History'])
+                self.assertEqual(market.refresh_due(connect, limit=3), ['CCB', 'Fee test'])

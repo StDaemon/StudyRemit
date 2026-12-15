@@ -1,0 +1,18 @@
+[
+  {"id":"monash-006b3d06bc","name":"Master of Data Science","level":"master","url":"https://www.monash.edu/study/courses/find-a-course/indonesia-course/master-of-data-science-c6009","zh":"数据科学硕士","aliases":["MSDS"]},
+  {"id":"monash-a25b53aa4a","name":"Master of Artificial Intelligence","level":"master","url":"https://www.monash.edu/study/emerging-careers/artificial-intelligence","zh":"人工智能硕士","aliases":["AI"]},
+  {"id":"monash-8b9fa16d0f","name":"Information Technology","level":"phd","url":"https://www.monash.edu/study/courses/find-a-course/information-technology-0190"},
+  {"id":"monash-d7f0889ec0","name":"Business and Economics","level":"phd","url":"https://www.monash.edu/study/courses/find-a-course/business-and-economics-0029","aliases":["经济学","商科"]},
+  {"id":"monash-c014dad92b","name":"Science","level":"phd","url":"https://www.monash.edu/study/courses/find-a-course/science-0057"},
+  {"id":"monash-1406a9f82d","name":"Master of Computer Science (Online)","level":"master","url":"https://www.monash.edu/study/courses/find-a-course/computer-science-c6008","aliases":["计算机科学"]},
+  {"id":"monash-e6687ed4d2","name":"Master of Applied Data Science","level":"master","url":"https://www.monash.edu/study/courses/find-a-course/applied-data-science-c6011","aliases":["数据科学"]},
+  {"id":"monash-0b1a483fe8","name":"Engineering and Computer Science","level":"bachelor","url":"https://www.monash.edu/study/courses/find-a-course/engineering-and-computer-science-e3010","aliases":["计算机科学","工程"]},
+  {"id":"monash-86873e149e","name":"Master of Economics","level":"master","url":"https://www.monash.edu/study/courses/find-a-course/economics-b6030","aliases":["经济学"]},
+  {"id":"monash-2cd1281b1d","name":"Engineering and Information Technology","level":"bachelor","url":"https://www.monash.edu/study/courses/find-a-course/engineering-and-information-technology-e3011","aliases":["工程"]},
+  {"id":"monash-7e0570730c","name":"Business and Accounting","level":"bachelor","url":"https://www.monash.edu/study/courses/find-a-course/business-and-accounting-b2040","aliases":["商科","会计"]},
+  {"id":"monash-8dcd9d2860","name":"Bachelor of Finance","level":"bachelor","url":"https://www.monash.edu/study/courses/find-a-course/finance-b2034","aliases":["金融"]},
+  {"id":"monash-e90e1615e5","name":"Business and Banking and Finance","level":"bachelor","url":"https://www.monash.edu/study/courses/find-a-course/business-and-banking-and-finance-b2035","aliases":["金融","商科"]},
+  {"id":"monash-16bc4f0504","name":"Commerce and Finance","level":"bachelor","url":"https://www.monash.edu/study/courses/find-a-course/commerce-and-finance-b2043","aliases":["金融"]},
+  {"id":"monash-c4efe94038","name":"Master of Business Management","level":"master","url":"https://www.monash.edu/study/courses/find-a-course/business-management-b6026","aliases":["管理","商科"]},
+  {"id":"monash-bf3576c9f5","name":"Bachelor of Business","level":"bachelor","url":"https://www.monash.edu/study/courses/find-a-course/business-b2000","aliases":["商科"]}
+]

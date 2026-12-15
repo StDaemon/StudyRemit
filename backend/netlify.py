@@ -20,7 +20,7 @@ def main():
     storage.init()
     if request.get("refresh"):
         market.HTTP_TIMEOUT = 10
-        refreshed = market.refresh_due(storage.connect, limit=4)
+        refreshed = market.refresh_due(storage.connect, limit=8)
         print(json.dumps({"refreshed": len(refreshed)}))
         return
 

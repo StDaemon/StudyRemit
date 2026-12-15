@@ -1,0 +1,14 @@
+[
+  {"id":"bristol-15e26f4bed","name":"MSc Business Analytics","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-business-analytics/","zh":"商业分析硕士","aliases":["MSBA"]},
+  {"id":"bristol-d2b608410b","name":"MSc Data Science for Business","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science-for-business/","aliases":["数据科学","商科"]},
+  {"id":"bristol-26e119cfa6","name":"MSc Engineering with Artificial Intelligence","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-engineering-with-artificial-intelligence/","aliases":["人工智能"]},
+  {"id":"bristol-463e201d03","name":"PhD in Computer Science","level":"phd","url":"https://www.bristol.ac.uk/study/postgraduate/research/computer-science/","zh":"计算机科学博士"},
+  {"id":"bristol-c1804191f1","name":"MSc Economics with Data Science","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-economics-with-data-science/","aliases":["数据科学","经济学"]},
+  {"id":"bristol-481d6825e5","name":"MSc Data Science","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science/","aliases":["数据科学"]},
+  {"id":"bristol-31e2f309aa","name":"MSc Economics","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-economics/","aliases":["经济学"]},
+  {"id":"bristol-fdeb575289","name":"MSc Economics, Finance and Management","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-economics-finance-and-management/","aliases":["经济学","管理","金融"]},
+  {"id":"bristol-6c77410779","name":"MSc Scientific Computing with Data Science","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-scientific-computing-with-data-science/","aliases":["数据科学"]},
+  {"id":"bristol-48398e73a9","name":"MSc Financial Technology with Data Science","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-financial-technology-with-data-science/","aliases":["数据科学","金融"]},
+  {"id":"bristol-94eb10dd29","name":"MSc Accounting, Finance and Management","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-accounting-finance-and-management/","aliases":["管理","金融","会计"]},
+  {"id":"bristol-822ecea9b5","name":"MSc Accounting and Finance","level":"master","url":"https://www.bristol.ac.uk/study/postgraduate/taught/msc-accounting-and-finance/","aliases":["金融","会计"]}
+]

@@ -72,45 +72,8 @@ main .workspace-row {
   margin-block-start: 24px;
 }
 
-body:not([data-page="compare"]) aside,
-body:not([data-page="compare"]) #result,
-body:not([data-page="compare"]) main > div > button,
-body:not([data-page="folder"]) main > div > section,
-.compare-inputs-toggle {
+body:not([data-page="folder"]) main > div > section {
   display: none;
-}
-
-body[data-page="compare"] .compare-inputs-toggle {
-  display: inline-flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-block-end: 24px;
-}
-
-.compare-inputs-toggle[aria-expanded="false"] + aside {
-  display: none;
-}
-
-.compare-inputs-toggle[aria-expanded="true"] .summary-icon {
-  transform: rotate(180deg);
-}
-
-body[data-page="compare"] aside {
-  margin-block-end: 40px;
-}
-
-body[data-page="compare"] article.active :is(h2, h3, .line > b) {
-  color: var(--accent-ink, var(--accent));
-}
-
-body[data-page="compare"] article.active button[data-route] {
-  color: var(--accent-ink, var(--accent));
-  background: var(--accent-soft);
-}
-
-#result article > p:last-child,
-#result article > button:last-child {
-  margin-block-end: 0;
 }
 
 .notice {
@@ -264,41 +227,6 @@ body[data-page="compare"] article.active button[data-route] {
   font-variant-numeric: tabular-nums;
 }
 
-.month {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 16px 12px;
-  margin-block: 16px 24px;
-  font-variant-numeric: tabular-nums;
-}
-
-.calendar-controls button {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 8px;
-}
-
-.day {
-  min-block-size: 84px;
-  color: var(--ink);
-  font-size: 14px;
-}
-
-.day span {
-  display: block;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.day span.credit {
-  color: var(--accent-ink, var(--accent));
-}
-
-.day span.due {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 .stack6 {
   display: flex;
   block-size: 12px;
@@ -328,14 +256,6 @@ body[data-page="compare"] article.active button[data-route] {
 }
 
 @media (max-width: 720px) {
-  .month {
-    gap: 16px 4px;
-  }
-
-  .day {
-    min-block-size: 64px;
-  }
-
   main section,
   main .pair,
   main .tiles,
@@ -356,4 +276,69 @@ body[data-page="compare"] article.active button[data-route] {
   main .notice button {
     display: none;
   }
+}
+
+/* Shared workspace navigation for both Vue and the calculator views. */
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 4px 24px;
+  min-width: 0;
+}
+.view-tabs > button {
+  position: relative;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 0;
+  min-height: 44px;
+  font-weight: 500;
+  gap: 4px;
+}
+.view-tabs > button:hover { color: var(--ink); }
+.view-tabs > button[aria-selected="true"] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.view-tabs > button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 8px;
+  background: currentColor;
+}
+.view-tabs > button span { font-weight: 400; }
+.page-turner {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.page-turner > button {
+  padding: 8px;
+  min-width: 40px;
+  min-height: 40px;
+}
+.page-turner > span {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .view-tabs { column-gap: 16px; }
+  .page-turner > button { min-width: 44px; min-height: 44px; }
+}
+@media print {
+  .page-turner, .view-tabs { display: none; }
+}
+
+.paged-list > .page-turner { margin-block-start: 12px; }
+.paged-items .workspace-row { margin-block: 16px; }
+.paged-items .workspace-row h2 { margin-bottom: 4px; }
+@media (max-width: 760px) {
+  .paged-items .workspace-row { gap: 8px; }
+  .paged-items .workspace-row .action-row { gap: 4px; }
 }

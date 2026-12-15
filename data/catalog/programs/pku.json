@@ -1,0 +1,7 @@
+[
+  {"id":"pku-a97c7e78a0","name":"International Master of Public Administration (IMPA)","level":"master","url":"https://isd.pku.edu.cn/en/detail.php?id=729","aliases":["公共管理"]},
+  {"id":"pku-149bcd9ae7","name":"Master in Public Policy (MPP)","level":"master","url":"https://isd.pku.edu.cn/en/detail.php?id=729","zh":"公共政策硕士"},
+  {"id":"pku-38dd0bc95e","name":"International Affairs (MIA)","level":"master","url":"https://isd.pku.edu.cn/en/detail.php?id=729"},
+  {"id":"pku-f8b4b8335c","name":"Computer Science","level":"master","url":"https://isd.pku.edu.cn/en/detail.php?id=729","zh":"计算机科学硕士","aliases":["MSCS","MSc CS"]},
+  {"id":"pku-3233d8c22d","name":"Computer Science","level":"phd","url":"https://isd.pku.edu.cn/en/detail.php?id=729","zh":"计算机科学博士"}
+]

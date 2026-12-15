@@ -1,0 +1,21 @@
+[
+  {"id":"ipp-6ac41fbf5c","name":"Applied Mathematics and Statistics Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/applied-mathematics-and-statistics-program","aliases":["数学","统计学"]},
+  {"id":"ipp-af47d95d7b","name":"Transport, Mobility, Networks Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/transport-mobility-networks-program"},
+  {"id":"ipp-e9f5da2584","name":"Biology and Health Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/biology-and-health-program","aliases":["生物学"]},
+  {"id":"ipp-b55baa6497","name":"Civil Engineering Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/civil-engineering-program","aliases":["土木工程"]},
+  {"id":"ipp-5b2f41e71c","name":"Chemistry Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/chemistry-program","aliases":["化学"]},
+  {"id":"ipp-7c23a78489","name":"Computer Science Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/computer-science-program","aliases":["计算机科学"]},
+  {"id":"ipp-32830d3361","name":"Design Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/design-program"},
+  {"id":"ipp-ac893a2a83","name":"Economics Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/economics-program","aliases":["经济学"]},
+  {"id":"ipp-3c26105da5","name":"Electrical Engineering Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/electrical-engineering-program-e3a","aliases":["电气工程"]},
+  {"id":"ipp-723abd2005","name":"Energy Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/energy-program"},
+  {"id":"ipp-2fd84e33b0","name":"Environmental, Energy, and Transportation Economics (EEET) Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/environmental-energy-and-transportation-economics-eeet-program","aliases":["经济学"]},
+  {"id":"ipp-3150f12ff7","name":"Health Engineering Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/health-engineering-program"},
+  {"id":"ipp-cc247e0f86","name":"Innovation, Industry and Society Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/innovation-industry-and-society-program"},
+  {"id":"ipp-5145ff4b70","name":"Mathematics and Applications Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/mathematics-and-applications-program","aliases":["数学"]},
+  {"id":"ipp-e6b87b95c0","name":"Mechanics Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/mechanics-program"},
+  {"id":"ipp-000392b9b0","name":"Nuclear Engineering Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/nuclear-engineering-program"},
+  {"id":"ipp-f26f665ee6","name":"Physics Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/physics-program","aliases":["物理学"]},
+  {"id":"ipp-e46affdb3f","name":"Sociology Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/sociology-program"},
+  {"id":"ipp-9632c24061","name":"Urban Planning Program","level":"master","url":"https://www.ip-paris.fr/en/education/graduate-programs/masters-science/urban-planning-program"}
+]

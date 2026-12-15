@@ -1,6 +1,4 @@
-let user=null,register=false,ready=false,dirty=false,busy=false,timer,last='',viewId=0
-const auth=$('auth')
-if(location.protocol==='https:')$('authPolicy').hidden=false
+let user=null,ready=false,dirty=false,busy=false,timer,last='',viewId=0
 function notify(t){
  let e=$('notice')
  if(!e){
@@ -19,31 +17,21 @@ async function request(op,data={}){
  if(!r.ok){if(user&&(r.status===401||j.error?.startsWith('Account changed')))lockSession6();throw Error(j.error||'Request failed')}
  return j
 }
-$('switchAuth').onclick=()=>{
- register=!register
- const label=register?'Create account':'Sign in'
- $('authTitle').textContent=label
- $('submitAuth').textContent=label
- $('switchAuth').textContent=register?'Back to sign in':'Create account'
- $('password').autocomplete=register?'new-password':'current-password'
- if(register)$('password').setAttribute('aria-describedby','passwordHelp')
- else $('password').removeAttribute('aria-describedby')
- $('passwordHelp').hidden=!register
- $('authError').textContent=''
-}
-auth.onsubmit=async e=>{e.preventDefault();$('submitAuth').disabled=true
- try{await request(register?'register':'login',{name:$('username').value,password:$('password').value});$('password').value='';dirty=false;busy=false;location.reload()}catch(e){$('authError').textContent=e.message;$('submitAuth').disabled=false}}
-$('submitAuth').disabled=false
-$('switchAuth').disabled=false
 function showSyncIssue(message=''){$('sync').textContent=message}
 window.syncPortfolio=()=>{
- if(!ready)return
+ if(!ready||!book.list.length)return
  book.list[book.id].data=clone(s)
  dirty=JSON.stringify(book)!==last
  if(dirty){clearTimeout(timer);timer=setTimeout(flush,350)}
 }
+let pendingSave
 async function flush(){
+ if(pendingSave)await pendingSave
  if(!ready||busy||!dirty)return
+ pendingSave=saveRevision().finally(()=>{pendingSave=null})
+ return pendingSave
+}
+async function saveRevision(){
  busy=true;let payload=JSON.stringify(book)
  try{let r=await request('save',{book:JSON.parse(payload),rev:user.rev});user.rev=r.rev;last=payload;dirty=JSON.stringify(book)!==last;showSyncIssue();if(dirty)setTimeout(flush,10)}
  catch(e){dirty=true;showSyncIssue('Save failed. '+e.message)}
@@ -51,7 +39,7 @@ async function flush(){
 }
 window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}})
 async function signOut(){await flush();if((dirty||busy)&&!confirm('Unsaved edits may be lost. Sign out anyway?'))return
- try{await request('logout');dirty=false;busy=false;location.reload()}catch(e){notify(e.message)}}
+ try{await request('logout');ready=false;dirty=false;busy=false;location.reload()}catch(e){notify(e.message)}}
 async function action(op,data){try{await request(op,data);refreshStudio();notify('Saved')}catch(e){notify(e.message)}}
 function admin(j){
  const accounts=j.users.map(x=>{
@@ -74,20 +62,9 @@ function accountSettings(){
   <ul class="settings-options">${options}</ul>
  </section>`
 }
-async function security7(revoke=false){
- const id=viewId
- panel.innerHTML='<p>Loading…</p>'
- try{
-  const state=await request(revoke?'endOthers':'security')
-  if(id!==viewId||page!=='security7'||!ready)return
-  panel.innerHTML=mini('Sessions','<strong>'+state.count+' active sessions</strong>'+button5('Sign out other sessions','security7(true)')+button5('Enable browser notifications','enableAlerts()',true))+
-   disclosure('security-activity','Recent activity',table5(['UTC','Action'],state.events.map(event=>[esc(event.created),esc(event.action)])))
- }catch(error){if(id===viewId&&page==='security7')panel.textContent=error.message}
-}
 window.extraView=()=>{
  const id=++viewId,currentPage=page
  if(page==='settings'){panel.innerHTML=accountSettings();return true}
- if(page==='security7'){security7();return true}
  if(page==='links'){panel.innerHTML=connections();return true}
  if(!['team','admin'].includes(page))return false
  const openThreads=[...panel.querySelectorAll('details[id^="family-thread-"][open]')].map(detail=>detail.id)
@@ -99,12 +76,52 @@ window.extraView=()=>{
  }).catch(e=>{if(id===viewId&&page===currentPage)panel.textContent=e.message})
  return true
 }
-async function start(){
- if(location.protocol==='file:'){$('authError').textContent='Start server.py and open http://127.0.0.1:8782/ to sign in.';return}
- try{user=await request('state');pages.team='◎　Family room';pages.links='↗　Connections';if(user.admin)pages.admin='▥　Database'
- if(user.book){book=user.book;last=JSON.stringify(book)}
- $('identity').textContent=user.name
- ready=true;loadTask(book.id);document.body.classList.remove('locked');pull5();loadSchools6();heartbeat6()
- }catch(e){if(e.message!=='Sign in again')$('authError').textContent=e.message}
+
+let sessionState='loading', sessionMessage='', subscriber
+function lockSession6(){
+ ready=false
+ clearTimeout(timer)
+ lockVault()
+ for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close()
+ document.body.classList.add('locked')
+ user=null
+ sessionState='expired'
+ publishWorkspace()
 }
-start()
+
+async function openWorkspace(){
+ user=await request('state')
+ pages.team='Family review'
+ pages.links='Connections'
+ if(user.admin)pages.admin='Administration'
+ book=user.book||{id:0,list:[]}
+ last=JSON.stringify(book)
+ sessionState=book.list.length?'workspace':'welcome'
+ ready=true
+ if(book.list.length)loadTask(book.id)
+ publishWorkspace()
+ pull5()
+ loadSchools6()
+ heartbeat6()
+}
+
+async function start(){
+ try{await openWorkspace()}
+ catch(error){
+  sessionState='auth'
+  sessionMessage=error.message==='Sign in again'?'':error.message
+  publishWorkspace()
+ }
+}
+
+async function authenticate(operation,credentials){
+ await request(operation,credentials)
+ if(sessionState==='expired'){
+  // Clear old account data, in-flight requests and decrypted client state.
+  busy=dirty=false
+  location.reload()
+  return
+ }
+ // A failed state request must not cause a second registration.
+ try{await openWorkspace()}catch{location.reload()}
+}

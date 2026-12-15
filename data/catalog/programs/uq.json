@@ -1,0 +1,22 @@
+[
+  {"id":"uq-c26a9c5e59","name":"Bachelor of Advanced Business (Honours)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs","aliases":["商科"]},
+  {"id":"uq-d3fde4490e","name":"Bachelor of Advanced Finance and Economics (Honours)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs","aliases":["经济学","金融"]},
+  {"id":"uq-a604d62782","name":"Bachelor of Advanced Humanities (Honours)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-acc111d317","name":"Bachelor of Advanced Science (Honours)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-f0a5b004d2","name":"Bachelor of Agribusiness","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-4bd298fba8","name":"Master of Agribusiness","level":"master","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-9f06e683b0","name":"Bachelors of Agribusiness / Agricultural Science","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-6a692f6b7b","name":"Bachelor of Agricultural Science","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-725117fc5a","name":"Master of Agricultural Science","level":"master","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-14a5862d19","name":"Bachelor of Agricultural Science (Honours)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-5795e289a7","name":"Master of Animal Science","level":"master","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-0fb4e11b68","name":"Master of Applied Linguistics","level":"master","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-c12848bac3","name":"Bachelor of Architectural Design","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-20de30fed1","name":"Master of Architecture","level":"master","url":"https://study.uq.edu.au/study-options/programs","zh":"建筑学硕士"},
+  {"id":"uq-5701f2be1f","name":"Bachelor of Arts","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-4f2c4b6b84","name":"Bachelors of Arts / Education (Secondary)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs","aliases":["教育学"]},
+  {"id":"uq-c713170f3b","name":"Bachelors of Arts / Laws (Honours)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-52b3a61477","name":"Bachelors of Arts / Social Science","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"},
+  {"id":"uq-a705526222","name":"Bachelors of Arts / Tourism, Hospitality and Event Management","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs","aliases":["管理学"]},
+  {"id":"uq-b7db0118dc","name":"Bachelor of Arts (Honours)","level":"bachelor","url":"https://study.uq.edu.au/study-options/programs"}
+]

@@ -1,11 +1,49 @@
+const quoteEditorCopy={
+ 'Enter the provider name.':'请填写渠道名称。','Fee limits and source':'费用上限与来源',
+ 'Enter the payment recipient first.':'请先填写收款方。','Resume draft':'继续填写','Discard draft':'放弃草稿',
+ 'Quote and timing':'报价与时效','Charges':'手续费与扣费','Review quote':'核对报价',
+ 'Previous':'上一步','Save and compare':'保存并比价','Review quote details':'核对报价明细',
+ 'Use a provider name of up to 48 characters without special symbols.':'渠道名称限 48 个字符，请勿使用特殊符号。',
+ 'Enter a rate from 0.5 to 20 with up to four decimals.':'汇率须在 0.5 至 20 之间，最多四位小数。',
+ 'Enter 0 to 60 whole business days.':'请输入 0 至 60 之间的整数。',
+ 'Enter an HTTPS link.':'请填写 HTTPS 链接。',
+ 'Enter the time you obtained the quote. It cannot be in the future.':'请填写已取得报价的时间，不能晚于当前时间。',
+ 'Choose a future time to recheck the quote.':'请选择晚于当前时间的核价时间。',
+ 'Enter a positive reference rate.':'参考汇率须大于 0。',
+ 'Enter up to two decimals. Use 0 only for a verified zero fee.':'请填写金额或费率，最多两位小数。核实免费后才可填 0。',
+ 'Enter a percentage from 0 to 20.':'请填写 0 至 20 之间的百分比。',
+ 'The maximum cannot be less than the minimum.':'上限不能低于下限。',
+ 'Check the deductions before continuing.':'请核对中转行和收款行扣费。',
+ 'Check that the recipient accepts this route.':'请核实收款方是否接受此渠道。',
+ 'Verify this quote for the current payment.':'请核实本笔缴费是否适用该报价。',
+ 'The linked rate is unavailable or has changed. Import it again or unlink it.':'关联费率已变更或不可用，请重新导入或取消关联。',
+ 'The linked rate changed. Review the updated quote.':'关联汇率已更新，请重新核对报价。',
+ 'Replace the current fields with the bank quote?':'用银行报价替换当前填写的内容？',
+ 'Fields changed. Import again to replace them.':'填写内容已变动，如需替换请重新导入。',
+ 'Reading official Bank of China pages…':'正在获取中国银行报价…',
+ 'Check the imported tariff and deductions.':'请核对导入的费率和扣费。',
+ 'No published fees found. Enter verified charges.':'未找到公开费率，请填写核实后的费用。',
+ 'Follow the published sell rate until review expiry.':'核价期限前自动更新银行卖出价',
+ 'Optional fee schedule · HTTPS':'费率表（HTTPS，选填）',
+ 'Recipient prohibits multiple transfers':'收款方不接受分笔汇款。',
+ 'Insufficient budget or capacity after deductions':'预算或限额不足以支付扣费后的款项。',
+ 'Positive limits required':'请填写单笔和每日限额。',
+ 'Not eligible for comparison':'暂不参与比价',
+ 'Quoted rate':'渠道汇率','Variable fee':'比例手续费','Select fee allocation':'请选择费用承担方式。',
+ 'I checked both deductions. Blank limits mean fixed fees.':'我已核实两类扣费。上限留空表示金额固定。',
+ 'I checked the currencies, amount, fees and payment method.':'我已核对币种组合、金额、单笔费用和付款方式。',
+ 'SHA · Shared fees':'SHA · 双方分担','OUR · Sender pays':'OUR · 汇款人承担','BEN · Recipient pays':'BEN · 收款人承担'
+}
 // Presentation-only dictionary. Keep form values and import/export schemas stable.
 const preferred71 = {
+ 'Enter a rate and fee per purchase to simulate a split. Checkout quotes apply to one payment.':'整笔官网报价无法拆分，请填写模拟汇率与单笔手续费。',
+ 'Done':'完成','changed password':'修改了密码',
  'Sign in':'登录','Sign in →':'登录 →','Create account':'注册账户','Create account →':'注册账户 →','Back to sign in':'返回登录','Username':'用户名','Password':'密码','At least 10 characters':'至少 10 个字符','e.g. student01':'例如 student01',
  'Make every':'让每笔','tuition payment':'学费支付','accountable.':'都有据可查。','INTERNATIONAL EDUCATION':'国际教育','SECURE SIGN-IN':'账户登录','LOCAL DEMO':'本机演示','Workspace':'工作区','Rates & planning':'汇率与规划','People & records':'协作与资料','Settings':'设置','New payment':'新建缴费','Sign out':'退出登录','Export my data':'导出我的数据','Open':'打开','Review':'核对','Overview':'总览','Historical rates from':'历史汇率范围','to':'至','above':'高于','below':'低于',
  'Decision report':'决策报告','Foreign amount':'外币金额','Initial CNY rate':'初始汇率','Fee per purchase':'每批手续费','Budget CNY':'人民币预算','Purchases':'购汇批次','Final change %':'最终汇率变动（%）','Scenario total':'模拟总支出','Budget remaining':'预算余额','Difference vs buying now':'与一次购汇的支出差额','Positive means more expensive':'正值表示分批购汇支出更高','Within budget':'预算充足','Original payment plan':'原缴费方案','Batch':'批次','CNY rate':'人民币汇率','Cost CNY':'人民币支出','Budget sensitivity':'预算压力','Initial':'初始值','initial':'初始汇率','fee':'费用','each':'每批','budget':'预算','final change':'最终变动','due':'截止日期','Simulation only':'仅供模拟','Shortfall':'缺口','Remaining':'余额','Lowest effective cost':'单位成本最低','Earliest credit':'最早到账','Lowest modeled unit cost':'预计单位成本最低','Lowest unit cost':'单位成本最低','Rank by':'排序方式','Arrival cushion':'提前到账天数','calendar days':'个自然日','active sessions':'个有效会话','Eligible routes':'可用渠道','Route decision':'渠道比较','days to spare':'天余量','to spare':'余量','Credit deadline':'到账截止日','Prepare documents':'准备材料','Verify credit':'核实到账','Transfer':'汇款','Expected credit':'预计到账','ON SCHEDULE':'符合时间要求','SELECTED':'当前方案','START DATE PASSED':'已过启动日','CHECK TIMING':'核对到账时间','Modeled charges':'预计费用','meet timing':'个渠道符合时间要求','% premium':'% 溢价','% per observation · irregular intervals possible':'%（每个观测间隔，间隔可能不等长）',
  'Source':'来源','Published':'发布时间','Scope':'适用范围','Interval':'更新间隔','Last success':'最近成功时间','Status':'状态','Source monitor':'数据源状态','Action':'操作','Import':'导入','Fetched':'已获取','Stale':'已过期','observed':'已观测','stale':'已过期','Waiting for reference':'等待参考汇率','Retrieved':'已获取','days':'天','observations':'条观测','high':'最高','low':'最低','Payment method':'支付方式','Hong Kong merchant fees':'香港商户收单费率','Published fee':'公开费率','International cards':'国际卡附加费','Currency conversion':'货币兑换附加费','Domestic cards':'本地银行卡','Official fee schedule':'官方费率表','Charged to the Hong Kong merchant. Student charges depend on the school.':'费率适用于香港商户，学生实际承担的费用以学校规定为准。','Mauritius TT cross · indicative · fees unknown':'毛里求斯电汇交叉参考价，手续费待核实','Payment details':'缴费信息','Pending payment':'待汇款','Sent':'已汇出','Provider confirmed':'渠道已确认','Recipient posted':'收款方已入账','Above target':'超过目标','yes':'是','no':'否','Save':'保存','Cancel':'取消','Confirm':'确认','sourceAmount':'付款金额','targetAmount':'目标到账金额','Manual estimate':'手动估算','Minimum':'最低','Maximum':'最高','Account security':'账户安全','Simulation date':'模拟日期','Data source':'数据来源','Spring tuition':'春季学费','Bank':'银行','Bank sell rates':'银行卖出价','Published wire tariffs':'公开电汇费率','Independent references':'独立参考汇率','Inspect observation':'查看观测值','Historical rates':'历史汇率','Print / Save PDF':'打印或保存 PDF','Add fictional demo':'添加演示任务','History & target alerts':'历史汇率与目标提醒','Hong Kong':'香港','Day':'日期','Rate':'汇率','Fee':'手续费','Credit':'到账','Deadline':'截止日期','Eligible':'符合条件','Account':'账户'
 }
-Object.assign(messages71,preferred71,{
+Object.assign(messages71,preferred71,quoteEditorCopy,{
  'Payments':'缴费','Rates and quotes':'汇率与报价','People and records':'协作与资料',
  'Workspace navigation':'工作区导航','Menu':'菜单','Close menu':'关闭菜单','Dark mode':'深色模式','Light mode':'浅色模式','Toggle theme':'切换主题','Language':'语言',
  'All payments':'全部缴费','Exchange rates':'汇率','Quotes':'渠道报价','Portal totals':'官网报价',
@@ -48,7 +86,7 @@ Object.assign(messages71,preferred71,{
  'Enter quote':'录入报价','Edit quote':'编辑报价','Add reference rate':'添加参考汇率',
  'Import Bank of China':'导入中国银行报价','Rate source · HTTPS':'汇率来源（HTTPS）','Fee schedule · HTTPS':'费率表（HTTPS）',
  'Save quote':'保存报价','Delete quote?':'删除这条报价？','Manage quotes':'管理报价','Set recipient':'设置收款方',
- 'Set recipient in Quotes':'在渠道报价中设置收款方','Recipient name':'收款方名称','Recipient label':'收款方名称',
+ 'Set recipient in Quotes':'在缴费信息中设置收款方','Recipient name':'收款方名称','Recipient label':'收款方名称',
  'Accepted recipient label':'获准收款方名称','Provider / product':'渠道或产品','Provider / method':'渠道或付款方式',
  'Rate source':'汇率来源','Fee source':'费率来源','Fee schedule':'费率表','Public tariff estimate':'公开费率估算',
  'User checked provider quote':'用户已核对的渠道报价','Fee allocation':'费用承担方式',
@@ -85,6 +123,23 @@ Object.assign(messages71,preferred71,{
  'Recipient mismatch · confirm exact school label':'收款方不符，请核对学校名称。',
  'Payment details changed · reopen quote and reconfirm applicability':'缴费信息已更新。请重新核对报价是否适用。',
  'CMU international tuition uses the official Flywire portal.':'请通过官方 Flywire 入口缴纳 CMU 跨境学费。',
+ 'Review all fees and timing. Linked rates refresh until your review deadline. Changed tariffs require a new review.':'请核对费用和时效。复核日前汇率自动更新，费率变更后需重新核对。',
+ 'Daily reference':'每日参考价','Mid-market reference only':'市场中间价','Central bank cross reference':'央行交叉汇率',
+ 'Card base rate · issuer fees excluded':'银行卡基准汇率，不含发卡行手续费',
+ 'HKD T/T cross · sell CNY, buy destination · excludes fees':'港币电汇交叉汇率，不含费用',
+ 'No successful update':'暂无更新','· stale':'· 已过期',
+ 'Bank website':'银行官网','KYLC · Third party':'KYLC · 第三方','Rate source':'汇率来源','Pagination':'翻页',
+ 'At or below':'不高于','At or above':'不低于','Data points':'数据点','Low':'最低','High':'最高',
+ 'Online professional edition · existing FX balance':'网上银行专业版，使用已有外币余额',
+ 'Personal online · non-HK/Macao/Taiwan wire':'个人网银境外电汇，港澳台地区除外',
+ '2016 article · historical only, verify current tariff':'2016 年历史费率，请核对现行收费',
+ 'Personal international wire · verify channel':'个人跨境电汇，请核对办理渠道',
+ 'Flywire tracking help':'Flywire 进度查询','International cards +':'国际卡 +','Currency conversion +':'货币转换 +',
+ 'Bank rates':'银行牌价','Trend':'走势','More':'更多','Previous page':'上一页','Next page':'下一页',
+ 'Loading public sources…':'正在加载牌价…','Save alert':'保存提醒','Request Wise quote':'查询 Wise 报价',
+ 'Trigger at or':'触发条件','Target CNY per':'目标汇率 · CNY /','Stop repeat':'停止刷新',
+ 'No bank rates available.':'暂无银行牌价。','No dated reference rates.':'暂无参考汇率。',
+ 'Latest data received. Finish editing and reopen Exchange rates to redraw.':'汇率已更新，编辑后重新打开可查看。',
  'Refresh sources':'刷新数据源','Rate history and alerts':'历史汇率与提醒','Rate alerts':'汇率提醒',
  'Enable browser notifications':'开启浏览器通知','Browser notifications require an open signed-in tab.':'浏览器通知需要保持已登录的页面开启。',
  'Triggered alerts':'已触发的提醒','No alerts triggered.':'暂无触发的提醒。','Set a target':'设置目标汇率',
@@ -150,6 +205,34 @@ Object.assign(messages71,preferred71,{
  'Period change':'区间变化','Sample log volatility':'对数收益波动率','% per observation':'%（每个观测间隔）',
  'Volatility requires three observations.':'至少需要三条数据才能计算波动率。','Tariff changed. Recheck your quote.':'公开费率已更新，请重新核对报价。'
 })
+Object.assign(messages71,{
+ 'Only tuition tasks use credited balances':'只有学费账单可更新已入账金额。',
+ 'The invoice currency has changed. Check the original invoice.':'币种已更改，请核对原账单。',
+ 'This plan belongs to another school or programme.':'跟踪方案的学校或项目已更改，请先核对原账单。',
+ 'Invoice changed since tracking started. Reconcile manually before changing the credited balance.':'账单金额已更改，请先核对入账记录。',
+ 'Credit exceeds the invoice. Save the transfer separately and check the amount.':'入账总额超过账单金额。可先单独保存汇款记录，再核对差额。',
+ 'Choose a status and event date':'请选择汇款状态和日期。',
+ 'A completed event cannot be dated in the future':'实际日期不能晚于今天。',
+ 'Enter the amount paid, including fees.':'请填写含手续费的实际支出。',
+ 'Fees cannot exceed the amount paid.':'手续费不能超过实际支出。',
+ 'Enter the amount credited by the recipient.':'请填写收款方实际入账的金额。',
+ 'Only recipient-posted amounts can update the invoice.':'只有收款方已入账的款项可更新账单。',
+ 'Correct this status backwards? The change is logged.':'将进度改回较早的状态？历史记录会保留。',
+ 'Use nonnegative amounts with at most two decimals':'请输入非负金额，最多保留两位小数。',
+ 'Replace this tracking baseline and remove its progress records? Uploaded files stay in the account library.':'确认替换跟踪方案并清除原进度记录？已上传的回执会保留。',
+ 'WeChat Pay':'微信支付','Alipay':'支付宝','UnionPay App':'云闪付',
+ 'Previous transfer':'上一笔汇款','Next transfer':'下一笔汇款',
+ 'Record transfer':'登记汇出','Record credit':'登记入账','Compare remaining balance':'比较剩余款项',
+ 'Amount paid · CNY':'实际支出 · CNY','Fees · CNY (blank if undisclosed)':'手续费 · CNY（未披露则留空）',
+ 'Receipt and note':'回执与备注','Save and update invoice':'保存并更新账单','Save status only':'仅保存进度','Save status':'保存进度',
+ 'Recheck the checkout total before paying.':'付款前请重新核对官网总额。',
+ 'Amount paid':'实际支出','Fully credited':'已全额入账','Overpayment':'超额入账',
+ 'Retry loading receipts':'重新加载回执','Loading receipts…':'正在加载回执…','Download linked receipt':'下载关联回执',
+ 'Linked receipt unavailable':'原关联回执暂不可用',
+ 'Fictional PDF, PNG or JPEG up to 4 MiB. Receipt data is encrypted, and file labels stay visible. Lost passphrases cannot be recovered.':'仅上传虚构的 PDF、PNG 或 JPEG，单个文件不超过 4 MiB。回执内容会加密，文件标签仍可见。口令遗失后无法恢复。',
+ 'Receipt uploaded. Link it to the relevant transfer.':'已上传回执，可在对应汇款中关联。',
+ 'Permanently delete this receipt and detach it from all tasks?':'永久删除这份回执并解除所有关联？'
+})
 const english71=new Map()
 for(const raw of Object.keys(messages71)){
  if(!/[\u3400-\u9fff]/.test(raw))continue
@@ -199,7 +282,7 @@ function paint71(root){
   if(typeof book!=='undefined'&&book.list.some(t=>t.name===root.data.trim()))return
   present71(root,'text',root.data,v=>{root.data=v});return
  }
- if(root.nodeType!==1||root.matches('script,style,textarea,[data-verbatim]'))return
+ if(root.nodeType!==1||root.closest('script,style,textarea,[data-verbatim]'))return
  for(const attr of ['aria-label','title','placeholder'])if(root.hasAttribute(attr))present71(root,attr,root.getAttribute(attr),v=>root.setAttribute(attr,v))
  for(const child of root.childNodes)paint71(child)
 }
@@ -213,37 +296,23 @@ function observe71(){
  }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']})
  repaint71()
 }
-const chineseTitles={home:'总览',portfolio:'全部缴费',ledger:'缴费进度',markets:'汇率',compare:'渠道比价',rates:'渠道报价',portals:'官网报价',team:'家庭核对',schools:'学校资料',alerts:'提醒',links:'备份与导出',admin:'账户管理',budgets:'预算',lab:'方案比较',calendar:'日历',folder:'核对清单',vault:'收款信息保险库',guide:'柜台办理',insight7:'分批购汇报告',security7:'账户安全',settings:'设置'}
+const chineseTitles={home:'总览',portfolio:'全部缴费',ledger:'缴费进度',markets:'汇率',compare:'渠道比价',rates:'费率估算',portals:'官网报价',team:'家庭核对',schools:'学校资料',alerts:'提醒',links:'备份与导出',admin:'账户管理',budgets:'预算',lab:'方案比较',calendar:'日历',folder:'核对清单',vault:'收款信息保险库',guide:'柜台办理',insight7:'分批购汇报告',security7:'账户安全',settings:'设置'}
 const englishTitles={...titles6}
-let cn7=localStorage.getItem('lang7')==='zh'
+let cn7=localStorage.getItem('lang7')!=='en'
 function language7(toggle=false){
  if(toggle){cn7=!cn7;localStorage.setItem('lang7',cn7?'zh':'en')}
  document.documentElement.lang=cn7?'zh-CN':'en'
- for(const button of document.querySelectorAll('[data-language-toggle]')){
-  const label=button.querySelector('[data-language-label]')||button
-  label.textContent=cn7?'English':'中文'
-  label.lang=cn7?'en':'zh-CN'
- }
  for(const [key,label] of Object.entries(englishTitles))titles6[key]=cn7?(chineseTitles[key]||label):label
  for(const [,items] of groups6)for(const item of items)item[1]=titles6[item[0]]
  if(!toggle)return
  if(typeof ready!=='undefined'&&ready){
-  chrome6()
   if(page==='links')panel.innerHTML=connections()
   if(page==='portals')localizeChina72()
-  if(page==='compare')localizeCMUComparison73()
   if(page==='lab'&&snapshot?.v?.exactPortal)refreshStudio()
  }
  repaint71()
+ publishWorkspace()
 }
-const gateLanguage=document.createElement('button')
-gateLanguage.id='langGate'
-gateLanguage.type='button'
-gateLanguage.className='text-button'
-gateLanguage.setAttribute('data-language-toggle','')
-gateLanguage.setAttribute('data-verbatim','')
-gateLanguage.onclick=()=>language7(true)
-document.querySelector('.gate-header').append(gateLanguage)
 language7()
 window.addEventListener('beforeprint',repaint71)
 observe71()

@@ -34,6 +34,11 @@ function lab7(){
 }
 function calc7(){
  const p=Array.from({length:6},(_,i)=>val('param7'+i)),[a,r,f,b,n,h]=p.map(Number),el=$('report7')
+ if(snapshot?.v?.exactPortal&&(!p[1]||!p[2])){
+  $('report-assumptions').open=true
+  el.textContent='Enter a rate and fee per purchase to simulate a split. Checkout quotes apply to one payment.'
+  return
+ }
  if(p.includes('')||![a,r,f,b,n,h].every(Number.isFinite)||a<n/100||a>1e7||r<=0||r>1000||f<0||f>1e6||b<0||b>1e10||n<1||n>12||!Number.isInteger(n)||Math.abs(h)>90||[a,f,b].some(x=>Math.abs(x*100-Math.round(x*100))>1e-5)){el.textContent='Check inputs. Use cents, 1–12 purchases and ±90% maximum change.';return}
  const t=stress7(a,r,f,b,n,h)
  const open=[...el.querySelectorAll('details[open]')].map(details=>details.id)
@@ -42,7 +47,7 @@ function calc7(){
   return '<div class="bar7">'+z+'% · ¥'+money(q.total)+' · '+(q.left<0?'Shortfall':'Remaining')+' ¥'+money(Math.abs(q.left))+
    '<i class="'+(q.left<0?'is-shortfall':'')+'" style="width:'+Math.min(100,100*q.total/Math.max(1,b*100))+'%"></i></div>'
  }).join('')
- el.innerHTML='<p class="data-facts"><span data-verbatim>'+esc(book.list[book.id].name)+'</span> · Simulation only</p>'+
+ el.innerHTML='<p class="data-facts"><span data-verbatim>'+esc(paymentName(book.list[book.id]))+'</span> · Simulation only</p>'+
   '<div class="tiles">'+tile('Scenario total','¥'+money(t.total),'')+tile('Budget remaining','¥'+money(t.left),t.left<0?'Over budget':'Within budget')+
    tile('Difference vs buying now','¥'+money(t.delta),'')+'</div>'+
   disclosure('report-batches','Purchase batches',table5(['Batch',currency(),'CNY rate','Cost CNY'],t.rows.map((x,i)=>[i+1,x.units.toFixed(2),x.price.toFixed(5),money(x.cost)])))+

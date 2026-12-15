@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-FRONTEND_ROOT = PROJECT_ROOT / "frontend"
+FRONTEND_ROOT = PROJECT_ROOT / "frontend" / "dist"
 PUBLIC_HOST = (os.environ.get("STUDY_PUBLIC_HOST") or os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")).lower()
 DEFAULT_DB = Path(os.environ.get("STUDY_DB", PROJECT_ROOT / "data" / "study.sqlite"))
 

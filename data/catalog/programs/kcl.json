@@ -1,0 +1,15 @@
+[
+  {"id":"kcl-04dbf5718a","name":"Accounting & Finance BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/accounting-finance-bsc","aliases":["会计","金融"]},
+  {"id":"kcl-6cf5ad2ed1","name":"Accounting & Finance with Year in Industry BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/accounting-finance-with-year-in-industry-bsc","aliases":["会计","金融"]},
+  {"id":"kcl-551efa50ab","name":"Anatomy, Developmental & Human Biology BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/anatomy-developmental-and-human-biology-bsc","aliases":["生物学"]},
+  {"id":"kcl-8b44fbb3f6","name":"Ancient History BA","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/ancient-history-ba","aliases":["历史学"]},
+  {"id":"kcl-5df5b4321e","name":"Artificial Intelligence MSci","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/artificial-intelligence-msci","aliases":["人工智能"]},
+  {"id":"kcl-ddc73c31d3","name":"Artificial Intelligence BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/artificial-intelligence-bsc","zh":"人工智能本科"},
+  {"id":"kcl-1ab8d0b354","name":"Artificial Intelligence & Philosophy BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/artificial-intelligence-and-philosophy","aliases":["人工智能","哲学"]},
+  {"id":"kcl-ba28cda9cc","name":"Artificial Intelligence with a Year in Industry BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/artificial-intelligence-with-a-year-in-industry-bsc","aliases":["人工智能"]},
+  {"id":"kcl-2886d3be2e","name":"Biochemistry BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/biochemistry-bsc","zh":"生物化学本科"},
+  {"id":"kcl-48937ad356","name":"Biomedical Engineering BEng","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/biomedical-engineering-beng","aliases":["生物医学工程"]},
+  {"id":"kcl-75304684db","name":"Biomedical Science BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/biomedical-science-bsc"},
+  {"id":"kcl-d8ddb98af1","name":"Business Management BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/business-management-bsc","aliases":["管理学","商科"]},
+  {"id":"kcl-e6a470f049","name":"Business Management with Year in Industry BSc","level":"bachelor","url":"https://www.kcl.ac.uk/study/undergraduate/courses/business-management-with-year-in-industry-bsc","aliases":["管理学","商科"]}
+]

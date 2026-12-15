@@ -1,0 +1,9 @@
+[
+  {"id":"osaka-6c2f873e1b","name":"Pure and Applied Mathematics","level":"other","url":"https://www.ist.osaka-u.ac.jp/english/majors/ma.php","aliases":["数学"]},
+  {"id":"osaka-e76043f80b","name":"Information and Physical Sciences","level":"other","url":"https://www.ist.osaka-u.ac.jp/english/majors/ips.php"},
+  {"id":"osaka-29181106c5","name":"Computer Science","level":"other","url":"https://www.ist.osaka-u.ac.jp/english/majors/cs.php","zh":"计算机科学"},
+  {"id":"osaka-dab6d08356","name":"Information Systems Engineering","level":"other","url":"https://www.ist.osaka-u.ac.jp/english/majors/is.php","aliases":["信息系统"]},
+  {"id":"osaka-f7034520b0","name":"Information Networking","level":"other","url":"https://www.ist.osaka-u.ac.jp/english/majors/nw.php"},
+  {"id":"osaka-0345a6dc2f","name":"Multimedia Engineering","level":"other","url":"https://www.ist.osaka-u.ac.jp/english/majors/mm.php"},
+  {"id":"osaka-66f573006d","name":"Bioinformatic Engineering","level":"other","url":"https://www.ist.osaka-u.ac.jp/english/majors/bi.php"}
+]

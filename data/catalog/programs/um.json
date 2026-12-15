@@ -1,0 +1,22 @@
+[
+  {"id":"um-853d6bd4b9","name":"Master of Software Engineering (Software Technology) (Mixed Mode)","level":"master","url":"https://fsktm.um.edu.my/master-of-software-engineering-software-technology-mixed-mode","aliases":["软件工程"]},
+  {"id":"um-1403d71d83","name":"Master of Computer Science (Applied Computing) (Mixed Mode)","level":"master","url":"https://fsktm.um.edu.my/master-of-computer-science-applied-computing-mixed-mode","aliases":["计算机科学","计算机"]},
+  {"id":"um-8a846cdb96","name":"Master in Data Science (Coursework)","level":"master","url":"https://fsktm.um.edu.my/master-of-data-science-coursework","aliases":["数据科学"]},
+  {"id":"um-fd93788da7","name":"Master of Cyber Security (Coursework)","level":"master","url":"https://fsktm.um.edu.my/master-of-cyber-security-coursework"},
+  {"id":"um-a67df1e163","name":"Master of Artificial Intelligence (Coursework)","level":"master","url":"https://fsktm.um.edu.my/master-of-artificial-intelligence-coursework","aliases":["人工智能"]},
+  {"id":"um-ad1b299669","name":"Master of Computer Science (Research)","level":"master","url":"https://fsktm.um.edu.my/master-of-computer-science-research","aliases":["计算机科学"]},
+  {"id":"um-820e58e760","name":"Master of Science in Statistics (Coursework)","level":"master","url":"https://study.um.edu.my/master-of-science-in-statistics","aliases":["统计"]},
+  {"id":"um-b7437a3f04","name":"Master of Data Science (Coursework)","level":"master","url":"https://study.um.edu.my/master-of-data-science-coursework","aliases":["数据科学"]},
+  {"id":"um-ad47e1ae82","name":"Master of Applied Statistics (Coursework)","level":"master","url":"https://study.um.edu.my/master-of-applied-statistics-coursework","aliases":["统计"]},
+  {"id":"um-10904f5a23","name":"Master of Science Education With Information Technology (Coursework)","level":"master","url":"https://study.um.edu.my/master-of-science-education-with-information-technology-coursework"},
+  {"id":"um-9a541969e1","name":"Master of Information Science (Research)","level":"master","url":"https://study.um.edu.my/master-information-science-research"},
+  {"id":"um-39f6e3608f","name":"Master of Engineering Science (Research)","level":"master","url":"https://study.um.edu.my/master-of-engineering-science-research","aliases":["工程"]},
+  {"id":"um-c00c7fdcaf","name":"Master of Business Administration (Coursework)","level":"master","url":"https://study.um.edu.my/master-of-business-administration-coursework","aliases":["商科"]},
+  {"id":"um-7ad0f0ab4d","name":"Master of Management (Coursework)","level":"master","url":"https://study.um.edu.my/master-of-management-coursework","aliases":["管理"]},
+  {"id":"um-8dcd9d2860","name":"Bachelor of Finance","level":"bachelor","url":"https://study.um.edu.my/bachelor-of-finance","aliases":["金融"]},
+  {"id":"um-b92df699ee","name":"Bachelor of Business Administration","level":"bachelor","url":"https://study.um.edu.my/bachelor-of-business-administration","aliases":["商科"]},
+  {"id":"um-b3d3a64ea5","name":"Bachelor in Accounting","level":"bachelor","url":"https://study.um.edu.my/bachelor-in-accounting","aliases":["会计"]},
+  {"id":"um-17e04d04ac","name":"Bachelor of Economics","level":"bachelor","url":"https://study.um.edu.my/bachelor-of-economics","aliases":["经济学"]},
+  {"id":"um-d9160bfdb3","name":"Master of Accounting (Reporting and Management Accountability) (Mixed-Mode)","level":"master","url":"https://study.um.edu.my/master-of-accounting-reporting-and-management-accountability-mixed-mode","aliases":["管理","会计"]},
+  {"id":"um-992db9c5d3","name":"Master of Real Estate (Coursework)","level":"master","url":"https://study.um.edu.my/master-of-real-estate-coursework"}
+]

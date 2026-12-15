@@ -153,3 +153,25 @@
     break-inside: avoid;
   }
 }
+
+body:is([data-page="lab"],[data-page="insight7"]) #legacy-pages > section { margin-block-end: 0; }
+#analysis .tiles, #report7 .tiles { margin-bottom: 20px; }
+@media (max-width: 760px) {
+  #analysis .tiles, #report7 .tiles {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #analysis .tiles > section, #report7 .tiles > section {
+    display: grid;
+    align-items: baseline;
+    gap: 0 12px;
+    grid-template-columns: 1fr auto;
+  }
+  #analysis .tiles strong, #report7 .tiles strong { margin: 0; }
+  #analysis .tiles small:not(:first-child), #report7 .tiles small:not(:first-child) {
+    grid-column: 1 / -1;
+    text-align: end;
+  }
+  body[data-page="insight7"] .workspace-details { margin-block: 8px; }
+}

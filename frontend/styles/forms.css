@@ -52,3 +52,143 @@
     display: none;
   }
 }
+
+/* Manual quotes */
+#editor {
+  max-inline-size: 816px;
+}
+
+#editor .formgrid,
+.quote-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-block: 20px;
+}
+
+#editor .formgrid > :only-child {
+  grid-column: 1 / -1;
+}
+
+#editor :is(input, select) {
+  min-inline-size: 0;
+}
+
+#editor input[readonly] {
+  background: var(--surface);
+}
+
+#editor :is(input, select)[aria-invalid] {
+  border-color: var(--accent-ink);
+}
+
+#quote-error {
+  display: block;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+#editor label:has(input[type="checkbox"]) {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+}
+
+#editor input[type="checkbox"] {
+  margin-block-start: 4px;
+}
+
+#editor label:has(input[type="checkbox"]) #quote-error {
+  grid-column: 2;
+}
+
+#feedState:empty {
+  display: none;
+}
+
+#feedState:not(:empty) {
+  margin-block-start: 12px;
+  font-size: 14px;
+}
+
+.quote-steps {
+  display: flex;
+  gap: 12px 32px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-block: 24px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.quote-steps li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.quote-steps li > span:first-child {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 12px;
+  background-color: var(--surface);
+}
+
+.quote-steps [aria-current] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.quote-steps [aria-current] > span:first-child {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.quote-summary dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.quote-summary dd {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+
+@media (max-width: 624px) {
+  #editor .formgrid,
+  .quote-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quote-steps {
+    gap: 12px;
+  }
+
+  .quote-steps li:not([aria-current]) > span + span {
+    display: none;
+  }
+
+  .quote-summary > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .quote-summary dd {
+    margin: 0;
+  }
+
+  #editor .section-actions .primary {
+    flex: 1;
+  }
+
+  #editor .section-actions .text-button {
+    flex-basis: 100%;
+  }
+}

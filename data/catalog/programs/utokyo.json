@@ -1,0 +1,14 @@
+[
+  {"id":"utokyo-39f1579813","name":"International Graduate Program in the Field of Civil Engineering and Infrastructure Studies","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html","aliases":["土木工程"]},
+  {"id":"utokyo-9188f89386","name":"Special Graduate Program in Resilience Engineering (Systems Innovation Course)","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html"},
+  {"id":"utokyo-f549206232","name":"Special Graduate Program in Resilience Engineering (Nuclear Engineering and Management Course)","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html","aliases":["管理学"]},
+  {"id":"utokyo-5e67967264","name":"International Bioengineering Course in Master’s Global 30 Program (G30-IBP)","level":"master","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html"},
+  {"id":"utokyo-058f1b6edc","name":"Architecture and Urban Design Course in Master’s Global 30 Program (G30-UDA)","level":"master","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html","aliases":["建筑学"]},
+  {"id":"utokyo-fa48ecd1c4","name":"International Technology Management Course in the Department of Technology Management for Innovation (TMI) in Master’s Global 30 Program (G30-TMI)","level":"master","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html","aliases":["管理学"]},
+  {"id":"utokyo-4b95ab4fa8","name":"International Graduate Program in Chemistry and Biotechnology","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html","aliases":["化学"]},
+  {"id":"utokyo-bf68ca464c","name":"International Program in Agricultural Development Studies (IPADS)","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html"},
+  {"id":"utokyo-8be7f071f2","name":"Graduate Program on Global Society (GSP)","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html"},
+  {"id":"utokyo-6e594fecef","name":"Graduate Program on Environmental Sciences (GPES)","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html"},
+  {"id":"utokyo-cf8bcbe952","name":"Graduate Program in Sustainability Science (GPSS)","level":"other","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html"},
+  {"id":"utokyo-7bf371ec1d","name":"Master of Public Policy, International Program (MPP/IP)","level":"master","url":"https://www.u-tokyo.ac.jp/en/prospective-students/graduate_course_list.html","aliases":["公共政策"]}
+]

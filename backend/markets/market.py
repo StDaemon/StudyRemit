@@ -1,7 +1,7 @@
 """Public observations only. No account identifiers are sent to providers."""
 import datetime as dt,html,json,re,ssl,urllib.request,os,time,threading,concurrent.futures as cf
 from contextlib import closing
-from . import mainland
+from . import direct_fx, mainland, retail
 from .alerts import check_alerts
 from .feeds import BOC,TARIFF
 CCY='USD GBP EUR AUD CAD HKD SGD'.split()
@@ -10,10 +10,14 @@ K='https://www.kylc.com/bank/rmbfx.html?ccy=usd'
 F='https://api.frankfurter.dev/v2/rates?'
 FEES={'中国银行':TARIFF,'中国农业银行':'https://www.abchina.com/cn/PersonalServices/Forex/','招商银行':'https://www.cmbchina.com/PersonalBank/GB/Page/standfee.htm','中国建设银行':'https://m1.ccb.com/chn/2016-08/22/article_2021122215120781239.shtml'}
 HTTP_TIMEOUT=30
-def get(url):
+def ssl_context():
     ctx=ssl.create_default_context()
     if os.path.isfile('/etc/ssl/cert.pem'):ctx.load_verify_locations('/etc/ssl/cert.pem')
-    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'StudyRemit/5 educational rate monitor'}),timeout=HTTP_TIMEOUT,context=ctx) as r:b=r.read(5000000)
+    return ctx
+
+def get(url):
+    request=urllib.request.Request(url, headers={'User-Agent':'StudyRemit/5 educational rate monitor'})
+    with urllib.request.urlopen(request,timeout=HTTP_TIMEOUT,context=ssl_context()) as r:b=r.read(5000000)
     try:return b.decode()
     except UnicodeDecodeError:return b.decode('gb18030','replace')
 def plain(s):return re.sub(r'\s+','',html.unescape(re.sub('<[^>]*>','',s)))
@@ -78,7 +82,21 @@ def history():
     start=dt.date.today()-dt.timedelta(days=96)
     url=F+'from='+str(start)+'&base=CNY&quotes='+','.join(CCY)
     return [row('Frankfurter',x['quote'],1/x['rate'],x['date'],url,'Daily reference') for x in json.loads(get(url)) if x['base']=='CNY' and x['quote'] in CCY and x['rate']>0]
-JOBS={'BOC':(official,900),'Bank comparison':(banks,1800),'History':(history,21600)}
+# Bank names, not merchant names or generic FX references, identify the
+# institution. A page without an automated feed is available for manual entry.
+RETAIL_BANKS = {
+    'BOC': {'bank':'中国银行', 'en':'Bank of China', 'url':BOC},
+    'ICBC': {'bank':'中国工商银行', 'en':'ICBC', 'url':'https://icbc.com.cn/column/1438058341489590354.html'},
+    'ABC': {'bank':'中国农业银行', 'en':'Agricultural Bank of China', 'url':'https://ewealth.abchina.com.cn/ForeignExchange/'},
+    'CCB': {'bank':'中国建设银行', 'en':'China Construction Bank', 'url':retail.CCB_PAGE},
+    'CMB': {'bank':'招商银行', 'en':'China Merchants Bank', 'url':retail.CMB_PAGE},
+    'CITIC': {'bank':'中信银行', 'en':'China CITIC Bank', 'url':direct_fx.CITIC_PAGE},
+    'CIB': {'bank':'兴业银行', 'en':'Industrial Bank', 'url':direct_fx.CIB_PAGE},
+    'HZBANK': {'bank':'杭州银行', 'en':'Bank of Hangzhou', 'url':direct_fx.HZBANK_PAGE},
+    'HSBC China': {'bank':'汇丰中国', 'en':'HSBC China', 'url':mainland.HSBC_PAGE},
+}
+JOBS={'BOC':(official,900),'HSBC China':(mainland.hsbc,1800),**retail.JOBS,**direct_fx.JOBS,
+      'Bank comparison':(banks,1800),'History':(history,21600)}
 for c in CCY:JOBS['Wise '+c]=(lambda c=c:wise(c),3600)
 for b in FEES:JOBS['Fee '+b]=(lambda b=b:tariff(b),86400)
 wake=threading.Event()
@@ -108,9 +126,14 @@ def refresh_due(connect, now=None, force=False, limit=None):
         if not old or now - old['attempted'] >= wait:
             due.append(name)
     if limit is not None:
+        # Keep the official sell rates current even when a batch of slower
+        # references is overdue. Hold one slot for the oldest other source.
         due.sort(key=lambda name: previous[name]["attempted"] if name in previous else 0)
+        if limit > 1:
+            priority = [name for name in due if name in RETAIL_BANKS][:limit-1]
+            due = priority + [name for name in due if name not in priority]
         due = due[:limit]
-    with cf.ThreadPoolExecutor(4) as pool:
+    with cf.ThreadPoolExecutor(8 if limit else 4) as pool:
         list(pool.map(lambda name:refresh(connect, name), due))
     with closing(connect()) as db, db:
         check_alerts(db, JOBS)
@@ -265,5 +288,4 @@ def airwallex_hk():
     return data
 JOBS['Airwallex HK business']=(airwallex_hk,86400)
 
-JOBS['HSBC China']=(mainland.hsbc,1800)
 JOBS['CMU Flywire USD 10000']=(lambda:mainland.cmu_quote('10000'),1800)

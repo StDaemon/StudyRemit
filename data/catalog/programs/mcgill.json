@@ -1,0 +1,12 @@
+[
+  {"id":"mcgill-4db5859d71","name":"Master of Business Administration (MBA)","level":"master","url":"https://www.mcgill.ca/desautels/programs/mba-programs/mba","faculty":"Desautels Faculty of Management","zh":"工商管理硕士","aliases":["MBA"]},
+  {"id":"mcgill-0e9aae1b38","name":"Master of Management in Analytics (MMA)","level":"master","url":"https://www.mcgill.ca/desautels/programs/mma","faculty":"Desautels Faculty of Management","aliases":["管理学"]},
+  {"id":"mcgill-145d6899e6","name":"Master of Management in Finance (MMF)","level":"master","url":"https://www.mcgill.ca/desautels/programs/mmf/montreal","faculty":"Desautels Faculty of Management","aliases":["管理学","金融"]},
+  {"id":"mcgill-64cb186db5","name":"Master of Management in Retailing (MMR)","level":"master","url":"https://www.mcgill.ca/desautels/programs/master-management-retailing-mmr","faculty":"Desautels Faculty of Management","aliases":["管理学"]},
+  {"id":"mcgill-52f010357c","name":"Master in Global Manufacturing and Supply Chain Management (GMSCM)","level":"master","url":"https://www.mcgill.ca/desautels/gmscm","faculty":"Desautels Faculty of Management","aliases":["管理学"]},
+  {"id":"mcgill-acf719c254","name":"PhD Program in Management","level":"phd","url":"https://www.mcgill.ca/desautels/programs/phd","faculty":"Desautels Faculty of Management","aliases":["管理学"]},
+  {"id":"mcgill-b11cd88540","name":"Computer Science (M.Sc.)","level":"master","url":"https://www.mcgill.ca/gradapplicants/program/computer-science-msc","aliases":["计算机科学"]},
+  {"id":"mcgill-b33f3528f3","name":"Mathematics & Statistics (M.Sc.)","level":"master","url":"https://www.mcgill.ca/gradapplicants/program/mathematics-statistics-msc","aliases":["统计"]},
+  {"id":"mcgill-39985fe447","name":"Computer Science (PhD)","level":"phd","url":"https://www.mcgill.ca/gradapplicants/program/computer-science-phd","aliases":["计算机科学"]},
+  {"id":"mcgill-5cbd333ed0","name":"Business Administration (M.B.A.)","level":"master","url":"https://www.mcgill.ca/gradapplicants/program/business-administration-mba","aliases":["商科"]}
+]

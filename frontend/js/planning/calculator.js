@@ -28,13 +28,15 @@ function solve(p,q){
  rows.push({day,gross,pay});room-=gross;net+=gross-q.d;cost+=pay;left-=p.budget?pay:gross-q.d
  }
  if(!rows.length)return fail('Budget too small')
+ // An unused budget remainder can advance the loop without funding a transfer.
+ day=rows.at(-1).day
  let move=(s,n)=>shift(s,n,p.h),due=move(move(p.due,1),-1),last=move(due,-q.t-p.post-p.pad)
  let earliest=move(move(p.today,-1),1)
  if(p.cut&&earliest===p.today)earliest=move(earliest,1)
  let dates=[last]
  for(let i=1;i<=day;i++)dates.unshift(move(dates[0],-1))
  for(let a of rows){a.date=dates[a.day];a.arrive=move(a.date,q.t);a.credit=move(a.arrive,p.post)}
- return {q,rows,cost,net,left,start:dates[0],late:dates[0]<earliest,fees:q.f*rows.length}
+ return {q,rows,cost,net,left,start:dates[0],late:dates[0]<earliest,soon:move(earliest,day+q.t+p.post),fees:q.f*rows.length}
 }
 if(typeof module!=='undefined')module.exports={solve,quotes,shift}
 
@@ -73,6 +75,7 @@ function detailed(p,q){
   rows.push({...a,day});room-=g;cost+=a.pay;fees+=a.fee;net+=a.net;left-=p.budget?a.pay:a.net
  }
  if(!rows.length)return fail('No balance')
+ day=rows.at(-1).day
  const move=(d,n)=>shift(d,n,p.h),due=move(move(p.due,1),-1),last=move(due,-q.t-p.post-p.pad)
  let first=move(move(p.today,-1),1)
  if(p.cut&&first===p.today)first=move(first,1)

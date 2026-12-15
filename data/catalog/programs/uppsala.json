@@ -1,0 +1,10 @@
+[
+  {"id":"uppsala-17b26263eb","name":"Master's Programme in Accounting and Financial Management – Accounting, Governance and Financial Analysis, 120 credits (SRF2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-accounting-and-financial-management-accounting-governance-and-financial-analysis","aliases":["会计","管理学"]},
+  {"id":"uppsala-4579975137","name":"Master's Programme in Accounting and Financial Management – Strategic Management Control, 120 credits (SRF2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-accounting-and-financial-management-strategic-management-control","aliases":["会计","管理学"]},
+  {"id":"uppsala-62c0b2fca4","name":"Master's Programme in Aesthetics, 120 credits (HES2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-aesthetics"},
+  {"id":"uppsala-6fcb2a402b","name":"Master's Programme in All-Electric Propulsion Systems, 120 credits (TEF2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-all-electric-propulsion-systems"},
+  {"id":"uppsala-c6de516dcc","name":"Master's Programme in Analytical Chemistry – EACH, 120 credits (TAK2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-analytical-chemistry-each","aliases":["化学"]},
+  {"id":"uppsala-c2b20bb1be","name":"Master's Programme in Archaeology, 120 credits (HAR2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-archaeology"},
+  {"id":"uppsala-52b6d1732c","name":"Master's Programme in Battery Technology and Energy Storage, 120 credits (TBT2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-battery-technology-and-energy-storage"},
+  {"id":"uppsala-0fda2cf048","name":"Master's Programme in Bioinformatics – Biology Background, 120 credits (TBK2M)","level":"master","url":"https://www.uu.se/en/study/programme/masters-programme-bioinformatics-biology-background","aliases":["生物学"]}
+]

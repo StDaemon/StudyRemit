@@ -29,6 +29,9 @@ def validbook(book):
         for key in ("split", "a0", "a1", "a2", "budget", "cut"):
             require(type(data.get(key)) is bool)
         require(all(isinstance(data.get(key, ""), str) for key in ("pick", "ref")))
+        for key, limit in (("schoolId", 80), ("campusId", 80), ("programId", 160), ("programName", 600)):
+            value = data.get(key, "")
+            require(isinstance(value, str) and len(value) <= limit)
 
 
 def state(connection, user):
@@ -65,8 +68,8 @@ def save_book(connection, user, data):
 
 
 def api(connection, operation, data, token):
-    now = int(time.time())
     connection.execute("BEGIN IMMEDIATE")
+    now = int(time.time())
     connection.execute("DELETE FROM sessions WHERE expires<=?", (now,))
     if operation in ("register", "login"):
         return accounts.open_session(connection, operation, data, token, now)
@@ -81,6 +84,8 @@ def api(connection, operation, data, token):
         return {"rev": user["rev"]}, None
     if operation in ("security", "endOthers"):
         return accounts.security(connection, name, token, operation == "endOthers"), None
+    if operation == "changePassword":
+        return accounts.change_password(connection, user, data, now)
     if operation == "logout":
         accounts.close_session(connection, name, token)
         return {}, ""

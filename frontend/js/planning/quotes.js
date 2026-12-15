@@ -19,8 +19,11 @@ function wireModel(r,high){
  assertP(q.mid>=opt(r.mid)&&q.recv>=opt(r.recv),'Upper bounds must be at least the lower bounds')
  return q
 }
+const checkoutPolicy=task=>!task.budget&&task.schoolId&&typeof schoolPolicy==='function'?schoolPolicy(task.schoolId,task):null
+const requiresCheckout=task=>!task.examples&&!!checkoutPolicy(task)?.exclusive
 function assess(p,r){
  if(typeof isCMU72==='function'&&isCMU72(s)&&!s.budget&&!s.examples)return {r,reason:'CMU international tuition uses the official Flywire portal.'}
+ if(requiresCheckout(s))return {r,reason:label72('Use an approved school checkout.','请使用学校指定的缴费平台。')}
 
  try{
  if(r.follow)r=linked5(r)
@@ -44,39 +47,17 @@ function assess(p,r){
  return {...x,r,low,ranged,pp,reason:x.late||low.late?'Insufficient working days at one or both endpoints':''}
  }catch(e){return {r,reason:e.message}}
 }
-function renderAdvanced(p,out){
- if(typeof renderCMUComparison73==='function'&&!s.budget&&!s.examples&&(isCMU72(s)||cmuTuitionTask73(s)))return renderCMUComparison73(p,out)
+function renderAdvanced(p){
+ if(typeof renderCMUComparison73==='function'&&!s.budget&&!s.examples&&(isCMU72(s)||cmuTuitionTask73(s)))return renderCMUComparison73(p)
  let all=(s.offers||[]).filter(r=>(r.kind==='Course simulation')===!!s.examples).map(r=>assess(p,r))
+ if(!s.examples&&Array.isArray(s.tickets)){
+  const now=Date.now()
+  for(const [index,ticket] of s.tickets.entries())all.push(ticketRoute(s,ticket,index,p,now))
+ }
  let metric=(a,b)=>p.budget?b.net-a.net:a.cost-b.cost
  let ok=all.filter(x=>!x.reason).sort((a,b)=>(s.fast?a.soon.localeCompare(b.soon):0)||metric(a,b))
- let best=ok[0],v=ok.find(x=>x.q.name===s.pick)||best
+ let best=ok[0],v=ok.find(x=>(x.ticketId||x.q.name)===s.pick)||best
  snapshot={p:v?.pp||p,all,ok,best,v}
- const c=currency()
- const renderRoute=(x,i)=>{
-  const r=x.r
-  const source=[esc(r.kind),r.source&&link(r.source,'Rate source'),r.feeSource&&link(r.feeSource,'Fee source')].filter(Boolean).join(' · ')
-  const terms='<p>'+source+'</p><p>Observed '+esc(r.observed||r.stamp)+' · Review by '+esc(r.expiry)+' · Provider expiry '+esc(r.validUntil||'Undisclosed')+'</p>'+
-   '<p>'+esc(r.rate)+' CNY/'+c+' · '+esc(r.mode)+' · Fixed ¥'+esc(r.fixed||'—')+' + '+esc(r.pct||'—')+'% (min ¥'+esc(r.floor||'—')+', max '+esc(r.ceiling||'Uncapped')+') · '+esc(r.days)+' transit weekdays · Beijing cutoff '+esc(r.cutoff)+'</p>'+
-   '<p>Intermediary deduction '+c+' '+esc(r.mid||'?')+'–'+esc(r.midMax||r.mid||'?')+' · Receiving bank deduction '+c+' '+esc(r.recv||'?')+'–'+esc(r.recvMax||r.recv||'?')+'</p>'+
-   (+r.benchmark>0?'<p>Reference '+esc(r.benchmark)+' · '+esc(r.benchDate)+' · Rate gap '+((r.rate/r.benchmark-1)*100).toFixed(2)+'%</p>':'')+
-   (x.rows?'<p>Total fees ¥'+money(x.fees)+' · '+(x.rows.at(-1).date>String(r.expiry).slice(0,10)?'refresh required before final transfer':'recheck before sending')+'</p>':'')
-  const timing=x.rows?'<p>Net credit '+c+' '+money(x.net)+' · '+x.rows.length+(x.rows.length===1?' transfer':' transfers')+' · Start by '+x.start+' · Estimated school credit '+x.rows.at(-1).credit+'</p>':''
-  const warning=x.rows&&r.validUntil&&x.rows.at(-1).date>=r.validUntil.slice(0,10)?'<p class="warn">Refresh the quote before the provider’s expiry.</p>':''
-  const range=x.ranged?'<p class="warn">Uncertain deductions. '+(p.budget?'Delivery depends on actual fees.':'Using the low plan could leave '+c+' '+money(Math.max(0,p.amount-x.low.rows.reduce((sum,row)=>sum+price(row.gross,x.q).net,0)))+' unpaid at the high endpoint.')+' Actual deductions may exceed the estimate.</p>':''
-  const cost=x.rows?'<strong>¥'+(x.ranged?money(x.low.cost)+'–¥':'')+money(x.cost)+'</strong>':''
-  const selectRoute=x.reason?'<p class="warn">'+esc(x.reason)+'</p>':x===v?'<p class="data-facts">Selected</p>':'<button data-route="'+esc(x.q.name)+'">Use this plan</button>'
-  return '<article class="'+(x===v?'active':'')+'"><div class="line"><h3 data-verbatim>'+esc(r.name)+'</h3>'+cost+'</div>'+
-   timing+warning+range+selectRoute+disclosure('route-terms-'+i,'Quote terms',terms)+'</article>'
- }
- let html='<section><div class="line"><h2>Eligible routes</h2>'+button5('Manage quotes','go("rates")',true)+'</div>'+
-  (ok.length>1?flag('fast','Sort by earliest credit',s.fast):'')+(ok.length?ok.map(renderRoute).join(''):'<p>No eligible quote.</p>')
- const unavailable=all.filter(x=>x.reason)
- if(unavailable.length)html+=disclosure('unavailable-routes','Unavailable routes',unavailable.map((x,i)=>renderRoute(x,ok.length+i)).join(''))
- if(v)html+=disclosure('compare-schedule','Transfer schedule','<p class="data-facts">Plan at upper fee estimate · '+esc(v.q.name)+'</p>'+
-  table5(['Send','Gross '+c,'Deduct '+c,'Net '+c,'Added CNY','Total CNY','Arrive','Credit'],v.rows.map(row=>[row.date,money(row.gross),money(row.deduction),money(row.net),money(row.fee),money(row.pay),row.arrive,row.credit])))
- out.innerHTML=html+'</section>'
- if($('fast'))$('fast').onchange=e=>{s.fast=e.target.checked;s.pick='';render()}
- out.querySelectorAll('[data-route]').forEach(e=>e.onclick=()=>{s.pick=e.dataset.route;s.checks=[];render()})
 }
 function mode(m){
  if(m!=='sourced'&&isCMU72(s))return notify('Create a separate demo payment to use simulated routes.')
@@ -97,55 +78,181 @@ function samples(){if(!usdOnly())return notify('Create a USD example task instea
 const quoteFields={name:'Provider / product',school:'Recipient name',source:'Rate source · HTTPS',feeSource:'Fee schedule · HTTPS',stamp:'Observation · local time',expiry:'Review by · local time',validUntil:'Provider expiry · blank if no guarantee',rate:'Sell rate · CNY per USD',benchmark:'Reference CNY/USD · optional',benchDate:'Reference source / date',fixed:'Fixed + wire charges · CNY',pct:'Variable fee · % of converted gross',floor:'Variable minimum · CNY',ceiling:'Variable maximum · blank = none',mid:'Intermediary · USD lower',midMax:'Intermediary maximum (blank if fixed)',recv:'Receiving bank · USD lower',recvMax:'Receiving bank maximum (blank if fixed)',days:'Transit working days',cutoff:'Bank cutoff · Beijing time'}
 function readQuote(){let r={};for(let k in quoteFields)r[k]=val('q'+k);return {...r,kind:val('qkind'),mode:val('qmode'),eligible:$('qeligible').checked,available:$('qavailable').checked,bounds:$('qbounds').checked}}
 function resetQuoteEditor(){editing=-1;deskDraft=null;quoteEditorOpen=false}
+// The task object survives switching between payments. Drafts never enter the saved book.
+const taskQuoteDrafts=new WeakMap()
+function quoteDrafts(){
+ const task=book.list[book.id]
+ if(!taskQuoteDrafts.has(task))taskQuoteDrafts.set(task,new Map())
+ return taskQuoteDrafts.get(task)
+}
+const quoteDraftKey=i=>i<0?'':s.offers?.[i]?.name
+const portalOnly=()=>isCMU72(s)||requiresCheckout(s)
 function editQuote(i,draft=null){
- editing=i;deskDraft=draft||(i<0?null:clone(s.offers[i]));quoteEditorOpen=true
+ if(portalOnly())return navigateWorkspace('portals')
+ if(!s.schoolKey){
+  go('rates')
+  revealSection('quote-recipient','schoolKey')
+  return notify('Enter the payment recipient first.')
+ }
+ const key=quoteDraftKey(i)
+ if(key===undefined)return notify('Reopen this quote before saving')
+ const saved=draft||quoteDrafts().get(key)||(i<0?null:{...s.offers[i],step:0,linked:true})
+ // Blank charges are unknown. Only user input or an imported tariff can supply a zero.
+ deskDraft={...baseQuote(),school:s.schoolKey,pct:'',floor:'',days:'',cutoff:'',step:0,linked:true,...saved}
+ if(saved?.scope!==scopeKey()||saved?.school!==s.schoolKey){
+  Object.assign(deskDraft,{step:0,eligible:false,available:false,bounds:false})
+ }
+ deskDraft.scope=scopeKey()
+ editing=i
+ quoteEditorOpen=true
+ if(draft)quoteDrafts().set(key,deskDraft)
  if(page==='rates')refreshStudio()
  else go('rates')
  $('editor').querySelector('h2').focus()
 }
-function closeQuoteEditor(){
+function closeQuoteEditor(discard=false){
+ if(discard)quoteDrafts().delete(quoteDraftKey(editing))
  resetQuoteEditor()
  refreshStudio()
- $('add-quote').focus()
+ $('add-quote')?.focus()
 }
 function removeQuote(i){
  if(!confirm('Delete quote?'))return
+ quoteDrafts().delete(quoteDraftKey(i))
  s.offers.splice(i,1);resetQuoteEditor();render()
 }
-function scopeKey(){return JSON.stringify([s.budget,...[s.budget?s.b:s.amount,s.budget?0:s.paid,s.single,s.daily].map(Number),s.split])}
-function saveQuote(){
- let r=readQuote();if(deskDraft?.follow&&$('follow5')?.checked){r.follow=deskDraft.follow;r.feeFingerprint=deskDraft.feeFingerprint||''}r.scope=scopeKey()
- if(!r.name||!r.school){
-  $(r.name?'qschool':'qname').focus()
-  return notify('Enter a provider and recipient.')
- }
- if(!safeUrl(r.source)||!Number.isFinite(Date.parse(r.stamp))||!Number.isFinite(Date.parse(r.expiry))||Date.parse(r.stamp)>=Date.parse(r.expiry)){
-  revealSection('quote-evidence',safeUrl(r.source)?'qexpiry':'qsource')
-  return notify('Enter an HTTPS source and valid observation and review times.')
- }
- if(r.school!==s.schoolKey){$('qschool').focus();return notify('The quote recipient must match the payment recipient.')}
- s.offers??=[]
- if(editing>=s.offers.length)return notify('Reopen this quote before saving')
- if(s.offers.some((a,i)=>i!==editing&&a.name===r.name))return notify('Use a unique route name')
- if(editing<0)s.offers.push(r);else s.offers[editing]=r
- mode('sourced');navigateWorkspace('compare')
- notify('Quote saved.')
+function scopeKey(){
+ const keys=[s.budget,...[s.budget?s.b:s.amount,s.budget?0:s.paid,s.single,s.daily].map(Number),s.split]
+ if(s.schoolId||s.campusId||s.programId||s.programName)keys.push(recipientScope(s),currency())
+ return JSON.stringify(keys)
 }
-async function bankFeed(){if(!usdOnly())return notify('Import the matching currency from Exchange rates.');
- let task=s,e=$('feedState');e.textContent='Reading official Bank of China pages…'
- try{let a=await request('boc');if(s!==task||!e.isConnected)return
- let r={...baseQuote(),name:'Bank of China online',school:s.schoolKey||'',source:a.url,feeSource:a.tariff,stamp:localTime(new Date(a.stamp)),expiry:localTime(new Date(Date.now()+3600000)),rate:a.rate,kind:'Public tariff estimate',pct:'',floor:'',days:''}
- if(a.fees)Object.assign(r,{fixed:a.fixed,pct:a.pct,floor:a.floor,ceiling:a.ceiling})
- editQuote((s.offers||[]).findIndex(x=>x.name===r.name),r)
- $('feedState').textContent='Loaded spot sell rate '+a.rate+' at '+a.stamp+'. '+(a.fees?'Published online base tariff parsed. Confirm promotions and other charges.':'Tariff unavailable. Enter verified fees manually.')+' Review again in one hour. The provider sets the rate expiry.'
- await benchmark()
+
+function quoteProblem(r,step,task,index,now=Date.now()){
+ if(!r.name)return ['name','Enter the provider name.']
+ if(!/^[A-Za-z0-9 ._()\-\u3400-\u9fff]{1,48}$/.test(r.name))return ['name','Use a provider name of up to 48 characters without special symbols.']
+ if(task.offers?.some((a,i)=>i!==index&&a.name===r.name))return ['name','Use a unique route name']
+ if(!r.school||r.school!==task.schoolKey)return ['school','The quote recipient must match the payment recipient.']
+ if(!/^\d{1,6}(\.\d{1,4})?$/.test(r.rate)||+r.rate<0.5||+r.rate>20)return ['rate','Enter a rate from 0.5 to 20 with up to four decimals.']
+ if(!/^\d{1,2}$/.test(r.days)||+r.days>60)return ['days','Enter 0 to 60 whole business days.']
+ if(!safeUrl(r.source))return ['source','Enter an HTTPS link.']
+ if(!(Date.parse(r.stamp)<=now))return ['stamp','Enter the time you obtained the quote. It cannot be in the future.']
+ if(!(Date.parse(r.expiry)>now))return ['expiry','Choose a future time to recheck the quote.']
+ if(r.validUntil&&!(Date.parse(r.validUntil)>now))return ['validUntil','Provider quote expired']
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.cutoff))return ['cutoff','Check Beijing cutoff']
+ if(r.benchmark&&!(Number.isFinite(+r.benchmark)&&+r.benchmark>0))return ['benchmark','Enter a positive reference rate.']
+ if(step===0)return null
+ if(!['SHA','OUR','BEN'].includes(r.mode))return ['mode','Select fee allocation']
+ for(const field of ['fixed','pct','floor','ceiling','mid','midMax','recv','recvMax']){
+  if(!r[field]&&['ceiling','midMax','recvMax'].includes(field))continue
+  if(!/^\d{1,6}(\.\d{1,2})?$/.test(r[field]))return [field,'Enter up to two decimals. Use 0 only for a verified zero fee.']
+ }
+ if(+r.pct>20)return ['pct','Enter a percentage from 0 to 20.']
+ for(const [low,high] of [['floor','ceiling'],['mid','midMax'],['recv','recvMax']]){
+  if(r[high]&&+r[high]<+r[low])return [high,'The maximum cannot be less than the minimum.']
+ }
+ if(r.feeSource&&!safeUrl(r.feeSource))return ['feeSource','Enter an HTTPS link.']
+ if(!r.bounds)return ['bounds','Check the deductions before continuing.']
+ if(!r.eligible)return ['eligible','Check that the recipient accepts this route.']
+ if(!r.available)return ['available','Verify this quote for the current payment.']
+ return null
+}
+function clearQuoteError(){
+ $('quote-error')?.remove()
+ const invalid=$('editor').querySelector('[aria-invalid]')
+ invalid?.removeAttribute('aria-invalid')
+ invalid?.removeAttribute('aria-describedby')
+}
+function captureQuoteDraft(input){
+ if(input){
+  clearQuoteError()
+  if(input.id==='follow5')$('qrate').readOnly=input.checked
+  if(!['qbounds','qeligible','qavailable','qbenchmark','qbenchDate'].includes(input.id)){
+   $('qavailable').checked=false
+   if(input.closest('#quote-fees'))$('qbounds').checked=false
+   if(['qname','qschool'].includes(input.id))$('qeligible').checked=false
+  }
+ }
+ const r=readQuote()
+ const linked=Boolean($('follow5')?.checked)
+ Object.assign(deskDraft,r,{linked})
+ quoteDrafts().set(quoteDraftKey(editing),deskDraft)
+ if(linked)Object.assign(r,{follow:deskDraft.follow,feeFingerprint:deskDraft.feeFingerprint||''})
+ return {...r,scope:scopeKey()}
+}
+function quoteStep(step){
+ captureQuoteDraft()
+ deskDraft.step=step
+ refreshStudio()
+ $('editor').querySelector('h2').focus()
+}
+function quoteError(key,message){
+ const field=$('q'+key)
+ const step=Number(field.closest('[data-quote-step]').dataset.quoteStep)
+ if(step!==deskDraft.step)quoteStep(step)
+ const target=$('q'+key)
+ const optional=target.closest('details')
+ if(optional)optional.open=true
+ clearQuoteError()
+ const error=document.createElement('span')
+ error.id='quote-error'
+ error.setAttribute('role','alert')
+ error.textContent=message
+ target.setAttribute('aria-invalid','true')
+ target.setAttribute('aria-describedby',error.id)
+ target.closest('label').append(error)
+ target.focus()
+}
+function saveQuote(){
+ const r=captureQuoteDraft()
+ if(r.follow){
+  let latest
+  try{latest=linked5(r)}catch{return quoteError('rate','The linked rate is unavailable or has changed. Import it again or unlink it.')}
+  if(latest.rate!==r.rate||latest.stamp!==r.stamp){
+   Object.assign(deskDraft,latest,{available:false,step:0})
+   refreshStudio()
+   return quoteError('rate','The linked rate changed. Review the updated quote.')
+  }
+ }
+ const issue=quoteProblem(r,deskDraft.step,s,editing)
+ if(issue)return quoteError(...issue)
+ if(deskDraft.step<2)return quoteStep(deskDraft.step+1)
+ if(editing>=0&&!s.offers?.[editing])return notify('Reopen this quote before saving')
+ quoteDrafts().delete(quoteDraftKey(editing))
+ s.offers??=[]
+ if(editing<0)s.offers.push(r);else s.offers[editing]=r
+ mode('sourced')
+ navigateWorkspace('compare')
+}
+async function bankFeed(){
+ if(!usdOnly())return notify('Import the matching currency from Exchange rates.')
+ const task=s,e=$('feedState'),draft=JSON.stringify(readQuote())
+ if(quoteDrafts().has(quoteDraftKey(editing))&&!confirm('Replace the current fields with the bank quote?'))return
+ e.textContent='Reading official Bank of China pages…'
+ try{
+  const a=await request('boc')
+  if(s!==task||!e.isConnected)return
+  if(JSON.stringify(readQuote())!==draft){e.textContent='Fields changed. Import again to replace them.';return}
+  const r={...baseQuote(),name:'Bank of China online',school:s.schoolKey||'',source:a.url,feeSource:a.tariff,stamp:localTime(new Date(a.stamp)),expiry:localTime(new Date(Date.now()+3600000)),rate:a.rate,kind:'Public tariff estimate',pct:'',floor:'',days:''}
+  if(a.fees)Object.assign(r,{fixed:a.fixed,pct:a.pct,floor:a.floor,ceiling:a.ceiling})
+  editQuote((s.offers||[]).findIndex(x=>x.name===r.name),r)
+  $('feedState').textContent=a.fees?'Check the imported tariff and deductions.':'No published fees found. Enter verified charges.'
+  await benchmark()
  }catch(err){e.textContent=err.message}
 }
 async function benchmark(){
- const target=$('qbenchmark'),c=currency()
- try{let r=await fetch('https://api.frankfurter.dev/v2/rates?base='+c+'&quotes=CNY',{signal:AbortSignal.timeout(9000)}),[x]=await r.json();if(!target?.isConnected)return;if(x.quote!=='CNY'||x.base!==c||!(x.rate>0))throw Error();target.value=x.rate;$('qbenchDate').value='Frankfurter · published '+x.date+' · retrieved '+new Date().toISOString()}catch{if(target?.isConnected)notify('Reference unavailable. No value substituted.')}}
+ const target=$('qbenchmark'),c=currency(),before=target.value
+ try{
+  const response=await fetch('https://api.frankfurter.dev/v2/rates?base='+c+'&quotes=CNY',{signal:AbortSignal.timeout(9000)})
+  const [x]=await response.json()
+  if(!target.isConnected||target.value!==before)return
+  if(x.quote!=='CNY'||x.base!==c||!(x.rate>0))throw Error()
+  target.value=x.rate
+  $('qbenchDate').value='Frankfurter · '+x.date+' · '+new Date().toISOString()
+  captureQuoteDraft()
+ }catch{if(target.isConnected)notify('Reference unavailable. No value substituted.')}
+}
 function desk(){
- if(quoteEditorOpen)return quoteEditor(deskDraft||{...baseQuote(),school:s.schoolKey||''})
+ if(quoteEditorOpen)return quoteEditor(deskDraft)
  const offers=s.offers||[]
  const rows=offers.map((quote,i)=>{
   const reason=snapshot?.all?.find(entry=>entry.r?.name===quote.name)?.reason
@@ -153,39 +260,84 @@ function desk(){
   return '<article class="workspace-row context-region"><div><h3 data-verbatim>'+esc(quote.name)+'</h3><div class="data-facts">'+detail+'</div>'+
    (reason?'<div class="warn">'+esc(reason)+'</div>':'')+'</div><div class="action-row">'+
    button5('Delete','removeQuote('+i+')',true,true)+
-   (quote.kind==='Course simulation'?'':button5('Edit','editQuote('+i+')',true))+'</div></article>'
+   (quote.kind==='Course simulation'||portalOnly()?'':button5(quoteDrafts().has(quote.name)?'Resume draft':'Edit','editQuote('+i+')',true))+'</div></article>'
  }).join('')
- return '<section><div class="line"><h2>Saved quotes</h2><button type="button" id="add-quote" class="primary" onclick="editQuote(-1)">Add quote</button></div>'+
+ const add=portalOnly()?'Open portal quotes':quoteDrafts().has('')?'Resume draft':'Add quote'
+ return '<section><div class="line"><h2>Saved quotes</h2><button type="button" id="add-quote" class="primary" onclick="editQuote(-1)">'+add+'</button></div>'+
   (s.schoolKey?'<p class="data-facts" data-verbatim>'+esc(s.schoolKey)+'</p>':'')+
-  (rows||'<p>No quotes for this payment.</p>')+
+  (rows?pagedList('offers',rows,4,2):'<p>No quotes for this payment.</p>')+
   '<div class="action-row">'+(offers.length?button5('Compare routes','go("compare")',true):'')+
-  ((!s.advanced||s.examples)&&offers.some(quote=>quote.kind!=='Course simulation')?button5('Use saved quotes','mode("sourced");go("compare")',true):'')+
-  (isCMU72(s)?button5('Open portal quotes','go("portals")',true):'')+'</div></section>'+
+  ((!s.advanced||s.examples)&&offers.some(quote=>quote.kind!=='Course simulation')?button5('Use saved quotes','mode("sourced");go("compare")',true):'')+'</div></section>'+
   disclosure('quote-recipient','Payment recipient',field('schoolKey','Recipient name',s.schoolKey)+
    button5('Set recipient','setPaymentRecipient(val("schoolKey"));render()'))+
   disclosure('quote-demo','Demo quotes','<div class="action-row">'+button5('Use built-in demo','mode("classic");go("compare")',true)+
    button5('Use sample quotes','samples()',true)+button5('Create USD 10,000 demo','exampleTask()',true)+'</div>')
 }
+function quoteReview(r,candidate){
+ const c=currency()
+ const row=(label,value)=>'<div><dt>'+label+'</dt><dd data-verbatim>'+esc(value)+'</dd></div>'
+ const range=(lo,hi)=>lo+(hi?'–'+hi:'')
+ const amount=key=>{
+  const values=[candidate[key],candidate.low[key]].sort((a,b)=>a-b)
+  return values[0]===values[1]?money(values[0]):values.map(money).join('–')
+ }
+ const summary=candidate?.rows&&!candidate.reason?
+  row('Estimated cost','¥'+amount('cost'))+row('Net credit',c+' '+amount('net'))+
+  row('Start by',candidate.start)+row('Expected final credit',candidate.rows.at(-1).credit):''
+ return (candidate?.reason?'<p class="warn">Not eligible for comparison</p><p>'+esc(candidate.reason)+'</p>':'')+
+  '<dl class="quote-summary">'+summary+
+  row('Provider / product',r.name)+row('Recipient name',r.school)+row('Quoted rate',r.rate+' CNY / '+c)+row('Fee allocation',r.mode)+
+  row('Review by',r.expiry.replace('T',' '))+(r.validUntil?row('Provider expiry',r.validUntil.replace('T',' ')):'')+'</dl>'+
+  disclosure('quote-breakdown','Quote terms','<dl class="quote-summary">'+
+  row('Transit working days',r.days)+row('Beijing cutoff',r.cutoff)+
+  row('Fixed','¥'+r.fixed)+row('Variable fee',r.pct+'%')+row('Variable minimum · CNY',r.floor)+(r.ceiling?row('Maximum','¥'+r.ceiling):'')+
+  row('Intermediary deduction',c+' '+range(r.mid,r.midMax))+row('Receiving bank deduction',c+' '+range(r.recv,r.recvMax))+
+  '</dl>'+link(r.source,'Rate source')+(r.feeSource?' · '+link(r.feeSource,'Fee source'):''))
+}
 function quoteEditor(r){
- const grid=(...keys)=>'<div class="formgrid">'+keys.map(k=>field('q'+k,quoteFields[k].replace('USD',currency()),r[k],
-  ['stamp','expiry','validUntil'].includes(k)?'datetime-local':k==='cutoff'?'time':'text')).join('')+'</div>'
+ const step=r.step
+ // snapshot.p may carry the selected bank's cutoff. Reapply the task inputs for this new quote.
+ let candidate=null
+ if(step===2&&!s.examples){
+  candidate=snapshot?assess({...snapshot.p,today:s.today,cut:s.cut},{...r,follow:r.linked?r.follow:undefined})
+   :{reason:'Complete payment details'}
+ }
+ const feeModes={SHA:'SHA · Shared fees',OUR:'OUR · Sender pays',BEN:'BEN · Recipient pays'}
+ const grid=(...keys)=>'<div class="formgrid">'+keys.map(k=>{
+  const type=['stamp','expiry','validUntil'].includes(k)?'datetime-local':k==='cutoff'?'time':['source','feeSource'].includes(k)?'url':'text'
+  const label=k==='feeSource'?'Optional fee schedule · HTTPS':quoteFields[k].replace('USD',currency())
+  const numeric=type==='text'&&!['name','school','benchDate'].includes(k)
+  const extra=numeric?'inputmode="'+(k==='days'?'numeric':'decimal')+'"':''
+  return field('q'+k,label,r[k],type,extra+(k==='rate'&&r.follow&&r.linked?' readonly':''))
+ }).join('')+'</div>'
+ const steps=['Quote and timing','Charges','Review quote']
+ const progress=steps.map((label,i)=>'<li'+(step===i?' aria-current="step"':'')+'><span>'+(i+1)+'</span><span>'+label+'</span></li>').join('')
  return '<section id="editor"><div class="line"><h2 tabindex="-1">'+(editing<0?'Add quote':'Edit quote')+'</h2>'+
   button5('Back to saved quotes','closeQuoteEditor()',true)+'</div>'+
+  '<ol class="quote-steps">'+progress+'</ol>'+
+  '<form novalidate onsubmit="event.preventDefault();saveQuote()" oninput="captureQuoteDraft(event.target)">'+
+  '<div id="quote-evidence" data-quote-step="0"'+(step===0?'':' hidden')+'>'+
+  (usdOnly()?'<button type="button" class="soft" onclick="bankFeed()">Import Bank of China</button>':'')+'<p id="feedState" role="status"></p>'+
   grid('name','school','rate','days')+
-  (r.follow?flag('follow5','Follow the published sell rate until review expiry. Manual rate edits are ignored while linked.',true):'')+
-  disclosure('quote-evidence','Source and validity (required)',
-   select('qkind','Quote source',['Manual estimate','Public tariff estimate','User checked provider quote'],r.kind)+
-   grid('source','stamp','expiry','validUntil','cutoff')+
-   button5('Import Bank of China','bankFeed()',true))+'<p id="feedState" role="status"></p>'+
-  disclosure('quote-fees','Fees and deductions',
-   select('qmode','Fee allocation',['SHA','OUR','BEN'],r.mode)+
-   '<p class="data-facts">SHA deducts third-party fees from the transfer. OUR adds them to the sender’s cost. BEN deducts all fees from the transfer.</p>'+
-   grid('fixed','pct','floor','ceiling','mid','midMax','recv','recvMax','feeSource')+
-   flag('qbounds','I verified both deductions. A blank upper limit means a fixed amount.',r.bounds))+
-  disclosure('quote-checks','Route eligibility',flag('qeligible','Recipient accepts this route',r.eligible)+
-   flag('qavailable','I checked the currency pair, amount, per-transfer fees and payment method',r.available))+
-  disclosure('quote-reference','Reference exchange rate',grid('benchmark','benchDate')+button5('Add reference rate','benchmark()',true))+
-  '<div class="action-row section-actions"><button type="button" class="primary" onclick="saveQuote()">Save quote</button></div></section>'
+  (r.follow?flag('follow5','Follow the published sell rate until review expiry.',r.linked):'')+
+  '<div class="formgrid">'+select('qkind','Quote source',['Manual estimate','Public tariff estimate','User checked provider quote'],r.kind)+field('qsource',quoteFields.source,r.source,'url')+'</div>'+
+  grid('stamp','expiry','validUntil','cutoff')+
+  disclosure('quote-reference','Reference exchange rate',grid('benchmark','benchDate')+'<button type="button" class="soft" onclick="benchmark()">Add reference rate</button>')+
+  '</div><div data-quote-step="1"'+(step===1?'':' hidden')+'><div id="quote-fees">'+
+  '<div class="formgrid"><label>Fee allocation<select id="qmode">'+Object.entries(feeModes).map(([value,label])=>
+   '<option value="'+value+'"'+(value===r.mode?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+  field('qfixed',quoteFields.fixed,r.fixed,'text','inputmode="decimal"')+'</div>'+
+  grid('pct','floor','mid','recv')+
+  '<details id="quote-limits" class="workspace-details"'+(r.ceiling||r.midMax||r.recvMax||r.feeSource?' open':'')+'>'+
+  '<summary>Fee limits and source</summary>'+grid('ceiling','feeSource','midMax','recvMax')+'</details>'+
+  flag('qbounds','I checked both deductions. Blank limits mean fixed fees.',r.bounds)+'</div>'+
+  '<div id="quote-checks">'+flag('qeligible','Recipient accepts this route',r.eligible)+
+  flag('qavailable','I checked the currencies, amount, fees and payment method.',r.available)+'</div></div>'+
+  '<div data-quote-step="2"'+(step===2?'':' hidden')+'>'+(step===2?quoteReview(r,candidate):'')+'</div>'+
+  '<div class="action-row section-actions">'+
+  (step>0?'<button type="button" class="soft" onclick="quoteStep('+(step-1)+')">Previous</button>':'')+
+  '<button type="submit" class="primary">'+['Continue','Review quote details',candidate?.reason?'Save quote':'Save and compare'][step]+'</button>'+
+  '<button type="button" class="text-button" onclick="closeQuoteEditor(true)">Discard draft</button></div></form></section>'
 }
 const profileFields={school:'School / recipient label',legal:'Beneficiary legal name',address:'Beneficiary address',account:'Account number',bank:'Bank name',bankAddress:'Bank address',bic:'SWIFT / BIC',aba:'ABA routing number',iban:'IBAN',sort:'UK sort code',source:'Official instructions · HTTPS',student:'Student name',sid:'Student ID',invoice:'Invoice number',token:'Payment identifier',template:'Reference template · {name} {id} {invoice} {code}'}
 function checkCodes(v){
@@ -267,48 +419,17 @@ function guide(){
 }
 function saveGuide(){s.guide={custom:val('gcustom'),bank:val('gb'),channel:val('gc'),purpose:val('gp'),hours:val('gh'),url:val('gu'),agent:$('ga').checked,done:[]};save();refreshStudio()}
 function tickGuide(i,b){if(!s.guide)saveGuide();s.guide.done[i]=b;save();refreshStudio()}
-async function importDays(){
- let task=s,year=Number(val('year')),el=$('holidayStatus');el.textContent='Checking public holiday coverage…'
- try{let j=await request('holidays',{year});if(task!==s||!el.isConnected)return
- el.textContent=['CN','US'].map(k=>k+': '+(j[k].join(', ')||'unavailable')).join(' / ')
- let days=[...j.CN,...j.US];if(days.length&&confirm('Merge returned nationwide dates into shared closures? Check both calendars and add missing bank or school closures manually.')){
- s.h=[...new Set([...s.h.split(',').map(x=>x.trim()).filter(Boolean),...days])].sort().join(',');$('lh').querySelector('input').value=s.h;s.pick='';s.checks=[];render()}
- }catch(e){el.textContent=e.message}
-}
-const toolsBox=document.createElement('div')
-$('inputs').querySelector('.details-content').append(toolsBox)
 window.coreView=()=>{
- $('reminder').innerHTML=page==='home'?reminderText():''
- for(let k of ['a0','a1','a2','wire'])$('l'+k).hidden=!!s.advanced
- toolsBox.innerHTML='<div class="action-row holiday-options">'+field('year','Public holiday year',s.due.slice(0,4))+
-  '<button type="button" onclick="importDays()">Preview CN / US dates</button></div><p id="holidayStatus"></p><small>Verify bank and school closures before adding dates from Nager.Date.</small>'
- if(page!=='vault'&&vaultKey)lockVault()
  if(page==='lab'&&snapshot?.v?.exactPortal){
   panel.innerHTML='<section data-verbatim><p>'+label72(
-   'The selected Flywire quote covers one exact payment. Change the amount or method at checkout to see a new total.',
-   '所选 Flywire 报价对应一笔固定金额的付款。若变更金额或方式，请在官网重新报价。')+'</p>'+
+   'The checkout total covers one payment. If the amount or method changes, get a new quote.',
+   '官网报价仅适用于当前这笔付款。若变更金额或方式，请重新核价。')+'</p>'+
    button5(label72('Back to route comparison','返回渠道比价'),'go("compare")',true)+'</section>'
   return true
  }
  if(suiteView())return true
  if(['rates','vault','guide'].includes(page)){panel.innerHTML=({rates:desk,vault,guide}[page])();return true}
  return false
-}
-function reminderText(){
- if(s.ledger){
-  const ledger=s.ledger,t=totals(ledger),next=ledger.rows.find(row=>row.stage<3)
-  let text='Amount still due '+(ledger.ccy||currency())+' '+money(t.gap)
-  if(t.gap<=0)text='Tracked amount credited. Check the final statement.'
-  else if(next?.stage===0&&next.date)text='Next transfer · '+esc(next.date)
-  else if(next?.credit)text='Expected credit · '+esc(next.credit)
-  return '<div class="notice"><strong>'+text+'</strong> '+button5('Calendar','go("calendar")',true)+'</div>'
- }
-
- if(!s.budget&&Number(s.amount)>0&&Number(s.paid)>=Number(s.amount))return '<div class="notice">Invoice paid. Check the final statement.</div>'
- if(!snapshot?.v)return ''
- let {p,v}=snapshot,prep=shift(v.start,-1,p.h),today=p.today
- let title=today>v.start?'First transfer date passed · '+v.start:today===v.start?'First transfer due · '+v.start:today>=prep?'Prepare documents':'Prepare by '+prep
- return '<div class="notice"><strong>'+title+'</strong> '+button5('Calendar','go("calendar")',true)+'</div>'
 }
 // Reassess open sourced plans on expiry or Beijing date/cutoff changes.
 let lastClock=''
@@ -319,6 +440,7 @@ setInterval(()=>{
   const quote=s.cmuCheckout73
   key+='|'+localTime(new Date(now)).slice(0,10)+(quote.options||[]).map(option=>currentCMUOption73(quote,option,now)).join()
  }
+ if(Array.isArray(s.tickets))key+='|'+localTime(new Date(now)).slice(0,10)+s.tickets.map(t=>t?.until>now).join()
  if(lastClock&&key!==lastClock){
   if(['home','compare','calendar','lab','links'].includes(page))render()
  }

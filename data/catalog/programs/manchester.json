@@ -1,0 +1,21 @@
+[
+  {"id":"manchester-9f48f6c51d","name":"MSc Accounting","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","zh":"会计硕士"},
+  {"id":"manchester-822ecea9b5","name":"MSc Accounting and Finance","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","zh":"会计与金融硕士"},
+  {"id":"manchester-e7eb46a737","name":"MSc Business Analysis and Strategic Management","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["管理学","商科"]},
+  {"id":"manchester-666c990618","name":"MSc Business Analytics: Operational Research and Risk Analysis","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["商业分析","商科"]},
+  {"id":"manchester-99677674f4","name":"MSc Business Psychology and MSc Organisational Psychology","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["心理学","商科"]},
+  {"id":"manchester-2803700e51","name":"MSc Digital Transformation","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/"},
+  {"id":"manchester-db77c77530","name":"MSc Finance","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","zh":"金融硕士","aliases":["MFin","MSc Finance"]},
+  {"id":"manchester-05184fedab","name":"MSc Human Resource Management and Industrial Relations","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["管理学"]},
+  {"id":"manchester-73c5085be4","name":"MSc Innovation Management and Entrepreneurship","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["管理学"]},
+  {"id":"manchester-4702fdcadb","name":"MSc International Business and Management","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["国际商务","管理学","商科"]},
+  {"id":"manchester-64bafa0779","name":"MSc International Human Resource Management and Comparative Industrial Relations","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["管理学"]},
+  {"id":"manchester-7a8c3463c3","name":"MSc Management","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","zh":"管理学硕士"},
+  {"id":"manchester-5a5c0e8217","name":"MSc Marketing","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","zh":"市场营销硕士"},
+  {"id":"manchester-83c76e757f","name":"MSc Operations, Project and Supply Chain Management","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["管理学"]},
+  {"id":"manchester-89db1c3fcd","name":"MSc Quantitative Finance","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["金融"]},
+  {"id":"manchester-ca4840b348","name":"MSc Sustainable Business","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["商科"]},
+  {"id":"manchester-ee3c405690","name":"MSc Business Analytics: Operational Research and Risk Analysis/MSc Business Analytics: Operational Research and Artificial Intelligence","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["人工智能","商业分析","商科"]},
+  {"id":"manchester-92defd08e3","name":"MSc Digital Marketing","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/","aliases":["市场营销"]},
+  {"id":"manchester-0f41ee67b1","name":"MSc Digital Transformation (FinTech)","level":"master","url":"https://www.ambs.pgthandbook.manchester.ac.uk/programme/programme-information/"}
+]

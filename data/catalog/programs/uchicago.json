@@ -1,0 +1,9 @@
+[
+  {"id":"uchicago-5fcd9846eb","name":"MS in Applied Data Science","level":"master","url":"https://datascience.uchicago.edu/education/masters-programs/","aliases":["数据科学"]},
+  {"id":"uchicago-b83d40d95b","name":"MS in Applied Artificial Intelligence","level":"master","url":"https://datascience.uchicago.edu/education/masters-programs/masters-in-applied-ai/","aliases":["人工智能"]},
+  {"id":"uchicago-918ea32cfd","name":"PhD in Data Science","level":"phd","url":"https://datascience.uchicago.edu/education/phd-in-data-science/","zh":"数据科学博士"},
+  {"id":"uchicago-1aec9b1c84","name":"MS in Computer Science","level":"master","url":"https://masters.cs.uchicago.edu/frequently-asked-questions-1/","aliases":["计算机科学"]},
+  {"id":"uchicago-8254ebef81","name":"MS in Financial Mathematics","level":"master","url":"https://physicalsciences.uchicago.edu/current-students/career-services/","aliases":["金融"]},
+  {"id":"uchicago-8010c5477c","name":"MS in Computational Analysis and Public Policy (MSCAPP)","level":"master","url":"https://datascience.uchicago.edu/education/masters-programs/"},
+  {"id":"uchicago-a638b33ee4","name":"MS in Data Science","level":"master","url":"https://datascience.uchicago.edu/education/masters-programs/","aliases":["数据科学"]}
+]

@@ -4,13 +4,13 @@ StudyRemit 6 | 运行、数据库与技术核验笔记
 供小组演示和独立撰写报告时参考。
 
 启动与账户
-解压后在项目目录运行 python3 -B -m backend.server（Windows 可用 py -3 -B -m backend.server）。
+安装 Node.js 22.12+ 和 Python 3.9+。在项目目录分别运行 npm ci 和 npm run build，再运行 python3 -B -m backend.server（Windows 可用 py -3 -B -m backend.server）。
 浏览器访问 http://127.0.0.1:8782/ 。如果端口已被正在运行的版本占用，直接访问它即可。
 要在另一个端口启动，macOS/Linux 可用 STUDY_PORT=8877 python3 -B -m backend.server。
 同一浏览器的本机端口可能共享 Cookie。两人演示请使用普通窗口和隐私窗口。
-第一次点 Create account 创建管理员。无预设密码、邮箱验证或找回功能。
+首个本地账户拥有管理员权限，公开部署关闭自动授予管理员权限。无预设密码、邮箱验证或找回功能。
 管理员可暂停、恢复普通账户，操作会使该账户已有会话失效。请勿使用真实密码。
-账户仅在本机这份数据库有效。其他电脑需要各自启动，或由后续团队部署共享服务。
+本地和 Netlify 演示站使用独立数据库。通过设置可以修改登录密码，并撤销其他会话。
 旧版离线网页保留原数据，不会自动导入。新版本 JSON 恢复会覆盖当前用户任务。
 
 存储与权限

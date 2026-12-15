@@ -18,15 +18,34 @@ def password_hash(password, salt):
     return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 600_000).hex()
 
 
+def _valid_password(password):
+    return isinstance(password, str) and 10 <= len(password) <= 128
+
+
+def _matches_password(user, password):
+    return hmac.compare_digest(password_hash(password, user["salt"]), user["hash"])
+
+
+def _issue_session(connection, name, now, action):
+    new_token = secrets.token_urlsafe(32)
+    connection.execute(
+        "INSERT INTO sessions VALUES(?,?,?)",
+        (token_hash(new_token), name, now + 28_800),
+    )
+    log(connection, name, action)
+    return {"ok": True}, new_token
+
+
 def open_session(connection, operation, data, token, now):
-    name = data.get("name", "").strip().lower()
-    password = data.get("password", "")
+    name = data.get("name")
+    password = data.get("password")
     require(
-        re.fullmatch("[a-z0-9_.-]{3,32}", name)
-        and isinstance(password, str)
-        and 10 <= len(password) <= 128,
+        isinstance(name, str)
+        and re.fullmatch("[a-zA-Z0-9_.-]{3,32}", name.strip())
+        and _valid_password(password),
         "Use a 3–32 character username and a 10–128 character password.",
     )
+    name = name.strip().lower()
     user = connection.execute("SELECT * FROM users WHERE name=?", (name,)).fetchone()
     if operation == "register":
         require(not user, "Username unavailable")
@@ -38,20 +57,33 @@ def open_session(connection, operation, data, token, now):
         )
     else:
         require(
-            user and user["enabled"]
-            and hmac.compare_digest(password_hash(password, user["salt"]), user["hash"]),
+            user and user["enabled"] and _matches_password(user, password),
             "Invalid login or disabled account",
             403,
         )
 
-    new_token = secrets.token_urlsafe(32)
     connection.execute("DELETE FROM sessions WHERE token=?", (token_hash(token),))
-    connection.execute(
-        "INSERT INTO sessions VALUES(?,?,?)",
-        (token_hash(new_token), name, now + 28_800),
+    return _issue_session(connection, name, now, operation)
+
+
+def change_password(connection, user, data, now):
+    current = data.get("currentPassword")
+    new = data.get("newPassword")
+    require(_valid_password(new), "Use a 10–128 character password.")
+    require(
+        _valid_password(current) and _matches_password(user, current),
+        "Current password is incorrect",
+        403,
     )
-    log(connection, name, operation)
-    return {"ok": True}, new_token
+    require(new != current, "Choose a different password.")
+    name = user["name"]
+    salt = secrets.token_hex(16)
+    connection.execute(
+        "UPDATE users SET salt=?,hash=? WHERE name=?",
+        (salt, password_hash(new, salt), name),
+    )
+    connection.execute("DELETE FROM sessions WHERE owner=?", (name,))
+    return _issue_session(connection, name, now, "changed password")
 
 
 def current_user(connection, token):

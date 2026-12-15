@@ -4,9 +4,9 @@
   z-index: 12;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 32px;
   width: var(--rail-width);
-  padding: 24px 16px;
+  padding: 32px 16px 24px;
   overflow: hidden;
   background: var(--surface);
   color: var(--ink);
@@ -24,6 +24,7 @@
 #rail .rail-list {
   flex: 1;
   align-content: start;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -36,7 +37,7 @@
   min-height: 44px;
   justify-content: space-between;
   align-items: center;
-  padding-inline: 8px;
+  padding-inline: 8px 0;
 }
 
 .nav-icon {
@@ -47,18 +48,26 @@
   place-items: center;
 }
 
-.nav-icon svg,
-#rail .nav-icon svg {
+.nav-icon svg {
   display: block;
   width: 18px;
   height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-icon path {
+  vector-effect: non-scaling-stroke;
 }
 
 #rail button,
 #menu6 {
   display: flex;
   min-height: 44px;
-  gap: 4px;
+  gap: 8px;
   align-items: center;
   justify-content: flex-start;
   margin: 0;
@@ -81,24 +90,38 @@
   width: 100%;
 }
 
+#rail .rail-list button {
+  padding-inline-start: 12px;
+}
+
+#rail .rail-list .rail-children button {
+  min-height: 40px;
+  padding-inline-start: 44px;
+  color: var(--muted);
+}
+
 #rail button:focus-visible {
   outline-offset: -4px;
 }
 
-#rail .rail-trigger > .nav-icon:last-child {
+#rail .rail-trigger > .nav-icon:last-child,
+#rail [data-theme-toggle] > .nav-icon:last-child:not(:first-child),
+#rail [data-language-label],
+#rail #account-alert-count {
   margin-inline-start: auto;
   color: var(--muted);
 }
 
 #rail button[aria-current="page"],
-#rail button.rail-current,
-#rail button[aria-pressed="true"] {
+#rail .rail-list .rail-children button[aria-current="page"],
+#rail button.rail-current {
   color: var(--accent-ink);
   background: var(--accent-soft);
+  font-weight: 600;
 }
 
-#rail button[aria-expanded="true"]:not(.rail-current) {
-  background: var(--hover);
+#rail .rail-group > button[aria-expanded="true"] {
+  font-weight: 600;
 }
 
 #rail .rail-trigger[aria-expanded="true"] > .nav-icon:last-child {
@@ -106,7 +129,7 @@
 }
 
 #rail .rail-children {
-  padding: 4px 0 8px 16px;
+  padding: 4px 0 8px;
 }
 
 #rail .rail-account {
@@ -120,11 +143,22 @@
 }
 
 #rail .rail-account .rail-children {
-  max-block-size: min(256px, 48dvh);
+  max-block-size: min(256px, 44dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+}
+
+#rail .account-initial {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  flex: none;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 #rail #identity {
@@ -134,11 +168,6 @@
   white-space: nowrap;
 }
 
-#rail [data-language-label] {
-  margin-inline-start: auto;
-  color: var(--muted);
-}
-
 #rail [hidden],
 #rail .rail-close,
 #menu6 {
@@ -146,10 +175,13 @@
 }
 
 #toolbar {
-  margin-block: 32px 24px;
+  padding-block: 32px;
 }
 
 #toolbar h1 {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
   margin: 0;
   color: var(--ink);
   font-size: 18px;
@@ -160,7 +192,6 @@
 
 #toolbar .picker {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   min-width: 0;
@@ -173,18 +204,18 @@
   max-width: 232px;
   padding: 8px 12px;
   margin: 0;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 #toolbar .picker button {
   display: inline-flex;
+  flex: none;
   gap: 4px;
   align-items: center;
   min-height: 44px;
   padding: 8px 12px 8px 8px;
-}
-
-body:is([data-page="settings"], [data-page="security7"], [data-page="admin"]) #reminder {
-  display: none;
 }
 
 .settings-content {
@@ -236,7 +267,8 @@ body:is([data-page="settings"], [data-page="security7"], [data-page="admin"]) #r
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #rail button:hover,
+  #rail button:not([aria-current="page"]):hover,
+  #rail .rail-list .rail-children button:not([aria-current="page"]):hover,
   #menu6:hover {
     background: var(--hover);
     color: var(--ink);
@@ -244,9 +276,32 @@ body:is([data-page="settings"], [data-page="security7"], [data-page="admin"]) #r
 }
 
 @media (max-width: 1023px) {
+  .workspace-header {
+    position: absolute;
+    inset: 20px auto auto -8px;
+    display: flex;
+    min-block-size: 44px;
+    padding-block: 0;
+    pointer-events: none;
+  }
+
+  #menu6 {
+    pointer-events: auto;
+  }
+
+  #toolbar {
+    padding-block: 20px 32px;
+  }
+
+  #toolbar h1 {
+    margin-inline-start: 48px;
+  }
+
   #rail {
     display: none;
     width: min(280px, calc(100% - 24px));
+    padding-top: 20px;
+    gap: 20px;
     overscroll-behavior: contain;
   }
 
@@ -276,15 +331,25 @@ body:is([data-page="settings"], [data-page="security7"], [data-page="admin"]) #r
 
 }
 
-@media (max-width: 600px) {
+@media (max-height: 780px) and (min-width: 721px) {
+  #toolbar { padding-block: 20px 24px; }
+  main { padding-block-end: 20px; }
+  #rail { padding-top: 20px; }
+}
+
+@media (max-width: 720px) {
+  .workspace-header {
+    inset-block-start: 8px;
+  }
+
   #toolbar {
-    margin-block: 24px;
+    padding-block: 8px 20px;
   }
 
   #toolbar .line {
     align-items: flex-start;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px;
   }
 
   #toolbar .picker {
@@ -292,8 +357,15 @@ body:is([data-page="settings"], [data-page="security7"], [data-page="admin"]) #r
   }
 
   #toolbar .picker select {
-    flex: 1 1 128px;
+    flex: 1 1 0;
     max-width: 100%;
+  }
+}
+
+@media (max-height: 520px) {
+  #rail {
+    gap: 8px;
+    padding-block: 8px;
   }
 }
 

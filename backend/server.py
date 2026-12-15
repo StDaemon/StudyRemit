@@ -14,7 +14,10 @@ from .errors import require
 from .markets import enquiries, market
 
 STATIC_ASSETS = {
+    **{f"catalog/programs/{key}.json": "application/json" for key in enquiries.POLICIES},
     "index.html": "text/html",
+    "app.js": "text/javascript",
+    "app.css": "text/css",
     **dict.fromkeys((
         "styles/base.css",
         "styles/account.css",
@@ -37,6 +40,7 @@ STATIC_ASSETS = {
         "js/workspace/reports.js",
         "js/workspace/sharing.js",
         "js/workspace/views.js",
+        "js/workspace/client.js",
         "js/workspace/workspace.js",
     ), "text/javascript"),
     "assets/Geist-Variable.woff2": "font/woff2",
@@ -116,8 +120,6 @@ class Handler(BaseHTTPRequestHandler):
             body = (FRONTEND_ROOT / filename).read_bytes()
         except FileNotFoundError:
             return self.send(404, {})
-        if PUBLIC_HOST and filename == "index.html":
-            body = body.replace(b'id="authPolicy" hidden', b'id="authPolicy"')
         self.send(200, body, STATIC_ASSETS[filename])
 
     def do_POST(self):

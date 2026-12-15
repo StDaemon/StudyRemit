@@ -2,7 +2,7 @@
 const cmuHome72='https://www.cmu.edu/sfs/billing/payments/flywire/'
 const cmuPortal72='https://www.flywire.com/pay/cmu'
 const cmuFaq72='https://www.cmu.edu/sfs/faq/index.html'
-const isCMU72=task=>/carnegie mellon|卡内基梅隆|卡耐基梅隆|^CMU(?:$|\s|[（(])/i.test(task.schoolKey||'')||task.schoolURL===cmuHome72
+const isCMU72=cmuTuitionTask73
 const label72=(en,zh)=>cn7?zh:en
 function wireCost72(net,rate,tariff){
  const principal=Math.round(net*rate)
@@ -42,10 +42,9 @@ function updateChina72(){
  const el=$('banks72')
  let cents
  try{cents=amount5(val('usd72'));if(cents<=0||cents>999999999)throw Error()}catch{el.textContent=label72('Enter USD 0.01–9,999,999.99.','请输入 0.01 至 9,999,999.99 美元。');return}
- const chosen=new Map()
+ const chosen=new Map(bankRates('USD').map(row=>[row.bank,row]))
  for(const x of latest5('USD')){
-  if(!['BOC','HSBC China','Bank comparison'].includes(x.feed)||!current5(x))continue
-  if(!chosen.has(x.bank)||x.feed!=='Bank comparison')chosen.set(x.bank,x)
+  if(x.feed==='Bank comparison'&&current5(x)&&!chosen.has(x.bank))chosen.set(x.bank,x)
  }
  const names=['中国银行','中国农业银行','招商银行','中国工商银行','中国建设银行','交通银行','汇丰中国']
  const rows=[...new Set([...names,...chosen.keys()])].filter(n=>chosen.has(n)).map(n=>{
@@ -66,9 +65,10 @@ async function queryCMU72(){
  try{
   const amount=amount5(value);if(!amount||amount>999999999)throw Error(label72('Check the tuition amount.','请检查学费金额。'))
   el.textContent=label72('Requesting CMU offers…','正在查询 CMU 报价…')
-  const q=await request('cmuQuote',{amount:value})
+  const q=await request('schoolQuote',{schoolId:'cmu',campusId:'pittsburgh',currency:'USD',amount:value})
   if(!el.isConnected||seq!==quoteRequest72||input.value!==value||q.amount!==amount)return
-  liveCheckout73={task:s,quote:liveQuote73(q)}
+  const quote=liveQuote73(q)
+  liveCheckout73={task:s,quote:quote&&{...quote,scope:recipientScope(s)}}
   el.innerHTML='<h3>'+label72('Flywire quote','Flywire 报价')+'</h3>'+quoteRows72(q)+'<p>'+label72('A zero fee can still include an FX spread. Check the final Flywire total.','手续费为零时仍可能有汇率差价，请核对 Flywire 实付总额。')+'</p>'+attachControl73(liveCheckout73.quote,'live')
  }catch(e){if(seq===quoteRequest72&&el.isConnected&&input.value===value)el.innerHTML='<p>'+esc(label72(e.message,'当前无法取得此金额的新报价。请打开 CMU 官方入口查询。'))+'</p>'+link(cmuPortal72,'CMU · Flywire')+' · '+button5(label72('Import official prices','导入官网报价'),"document.getElementById('import73').open=true;document.getElementById('confirmAmount73').focus()",true)}
 }
@@ -126,7 +126,7 @@ function collectQuote73(target,official,entries,confirmed,expiry,now){
 function commitImport73(){
  try{
   const q=collectQuote73(val('usd72'),val('confirmAmount73'),methods73.map((_,i)=>[val('pay73_'+i),val('fee73_'+i)]),$('confirm73').checked,val('expiry73'),Date.now())
-  s.cmuImported73=q;save();resetCMUDraft73();$('import73').open=false;renderImported73()
+  s.cmuImported73={...q,scope:recipientScope(s)};save();resetCMUDraft73();$('import73').open=false;renderImported73()
  }catch(e){$('error73').textContent=e.message}
 }
 function renderImported73(){
@@ -155,9 +155,18 @@ function liveQuote73(result){
 
 function cmuTuitionTask73(task){
  if(!task||task.budget||task.examples||(task.ccy||'USD')!=='USD')return false
+ if(task.campusId&&task.campusId!=='pittsburgh')return false
+ if(task.schoolId)return task.schoolId==='cmu'
  const school=String(task.schoolKey||'').normalize('NFKC').trim()
  if(!school)return task.schoolURL===cmuHome72
  return /^(?:CMU|Carnegie Mellon(?: University)?|卡[内耐]基梅隆(?:大学)?)(?:\s*(?:\(\s*(?:Pittsburgh|匹兹堡(?:校区)?)\s*\)|Pittsburgh|匹兹堡(?:校区)?))?$/i.test(school)
+}
+
+// Old uncatalogued payments keep their original scope. A campus or program
+// change requires a new checkout, even when the amount happens to match.
+function recipientScope(task){
+ const identity=[task.schoolId,task.campusId,task.programId,task.programName]
+ return identity.some(Boolean)?JSON.stringify(identity):''
 }
 
 function cmuMatches73(task,net){
@@ -183,7 +192,7 @@ function currentCMUOption73(quote,option,now){
 
 function attachControl73(quote,source){
  if(!quote)return ''
- if(!cmuMatches73(s,quote.net))return '<p>'+label72(
+ if((quote.scope||'')!==recipientScope(s)||!cmuMatches73(s,quote.net))return '<p>'+label72(
   'For reference. To plan payment, open a CMU tuition task with this exact remaining USD amount.',
   '当前报价仅供参考。请打开剩余美元金额完全一致的 CMU 学费任务，再制定付款计划。')+'</p>'
  if(!quote.options.some(option=>currentCMUOption73(quote,option,Date.now())))return '<p class="warn">'+label72(
@@ -198,16 +207,16 @@ function attachCMUQuote73(source){
  const now=Date.now()
  try{
   const amount=readMoney73(val('usd72'),'USD')
-  if(!quote||amount!==quote.net||!cmuMatches73(s,amount))throw Error(L(
+  if(!quote||(quote.scope||'')!==recipientScope(s)||amount!==quote.net||!cmuMatches73(s,amount))throw Error(L(
    'This quote must match the remaining amount on the current CMU USD tuition task.',
    '报价必须与当前 CMU 学费任务的剩余美元金额完全一致。'))
   if(!quote.options.some(option=>currentCMUOption73(quote,option,now)))throw Error(L(
    'Get a current Flywire quote before using it to plan.',
    '请重新获取有效的 Flywire 报价，再制定付款计划。'))
   const previous=s.cmuCheckout73
-  if(previous&&previous.observed===quote.observed&&previous.net===quote.net&&previous.source===source&&
+  if(previous&&(previous.scope||'')===recipientScope(s)&&previous.observed===quote.observed&&previous.net===quote.net&&previous.source===source&&
    previous.until===quote.until&&JSON.stringify(previous.options)===JSON.stringify(quote.options)&&s.advanced)return go('compare')
-  s.cmuCheckout73={...quote,source,url:cmuPortal72,checks:{}}
+  s.cmuCheckout73={...quote,source,url:cmuPortal72,scope:recipientScope(s),checks:{}}
   s.advanced=true
   s.examples=false
   s.pick=''
@@ -223,31 +232,43 @@ function cmuPortalCandidate73(task,quote,option,index,p,now){
  const portalQuote={source:quote.source,observed:quote.observed,until,url:cmuPortal72}
  const exact={exactPortal:true,optionIndex:index,portalQuote,q,cost:option.pay,net:quote.net,fees:fee}
  const invalid=reason=>({...exact,reason})
+ if((quote.scope||'')!==recipientScope(task))return invalid('recipient')
  if(!cmuMatches73(task,quote.net)||p.amount!==quote.net)return invalid('amount')
  if(!currentCMUOption73(quote,option,now))return invalid('expiry')
- if(!(p.single>=quote.net&&p.daily>=quote.net))return invalid('limits')
+ if(!(p.single>=quote.net&&p.daily>=quote.net)){
+  const unknown=(!p.single||!p.daily)&&(!p.single||p.single>=quote.net)&&(!p.daily||p.daily>=quote.net)
+  return {...invalid('limits'),issue:'limits',pendingLimits:unknown}
+ }
 
  const check=quote.checks?.[index]
  if(!check||!supportedDays73(check.transit)||check.post!==p.post||check.pad!==p.pad||
    !Number.isFinite(check.checkedAt)||check.checkedAt<quote.observed||check.checkedAt>now||
    (until===null&&!check.unknownExpiry))return invalid('timing')
 
+ return scheduleCheckout(exact,p,check.transit,now)
+}
+
+// Both manual and live checkout totals are indivisible. Never extrapolate
+// their all-in rates to a different amount or charge the included fee twice.
+function scheduleCheckout(exact,p,transit,now){
+ const {cost,net,fees,portalQuote:{until}}=exact
+ const invalid=reason=>({...exact,reason})
  const today=[p.today,localTime(new Date(now)).slice(0,10)].sort().at(-1)
  const move=(day,count)=>shift(day,count,p.h)
  const businessOnOrBefore=day=>move(move(day,1),-1)
  let earliest=move(move(today,-1),1)
  if(p.cut&&earliest===today)earliest=move(earliest,1)
  const deadline=businessOnOrBefore(p.due)
- const latest=move(deadline,-check.transit-p.post-p.pad)
+ const latest=move(deadline,-transit-p.post-p.pad)
  if(earliest>latest)return invalid('deadline')
  // Payment must begin while the quote is valid, including the time of day on its expiry date.
  const lastValidDay=until===null?latest:businessOnOrBefore(localTime(new Date(until-1)).slice(0,10))
  const date=lastValidDay<latest?lastValidDay:latest
  if(date<earliest)return invalid('expirySchedule')
- const arrive=move(date,check.transit),credit=move(arrive,p.post)
+ const arrive=move(date,transit),credit=move(arrive,p.post)
  return {
-  ...exact,q:{...q,t:check.transit},pp:{...p,today},rows:[{date,arrive,credit,pay:option.pay,net:quote.net,fee,gross:null,deduction:null}],
-  start:date,soon:move(earliest,check.transit+p.post),reason:''
+  ...exact,q:{...exact.q,t:transit},pp:{...p,today},rows:[{date,arrive,credit,pay:cost,net,fee:fees,gross:null,deduction:null}],
+  start:date,soon:move(earliest,transit+p.post),reason:''
  }
 }
 
@@ -294,11 +315,11 @@ function verifyCMUTiming73(index){
  quote.checks={...quote.checks,[index]:{transit,post,pad,checkedAt:now,unknownExpiry}}
  s.pick='cmu:'+index
  render()
- if(snapshot?.v?.optionIndex===index)document.querySelector('.compare-inputs-toggle').setAttribute('aria-expanded','false')
  $('cmu-plan-summary')?.focus()
 }
 
 const cmuPlanStatus73={
+ recipient:['The school or program has changed. Check a new quote.','学校或专业已更改，请重新核价。'],
  amount:['This quote does not match the remaining CMU tuition amount.','此报价与 CMU 学费剩余金额不符。'],
  expiry:['Quote expired or unavailable. Get a current quote.','报价已过期或不可用，请重新获取。'],
  limits:['The entire amount must fit both verified USD-equivalent limits.','整笔学费须同时满足已核实的单笔和每日美元等值限额。'],
@@ -307,73 +328,13 @@ const cmuPlanStatus73={
  expirySchedule:['There is no eligible payment day before the quote expires.','报价到期前没有符合条件的付款日。']
 }
 
-function cmuTimingForm73(option,index,quote,p,open=false){
- const L=label72,check=quote.checks?.[index]
- return '<details'+(open?' open':'')+'><summary>'+L('Verify expected payment timing','核对预计到账时间')+'</summary>'+
-  field('cmu-transit-'+index,L('Expected processing business days','预计处理工作日'),check?.transit??'','number','min="0" max="60" step="1"')+
-  '<p class="data-facts">'+L('School posting (business days) ','学校入账预计工作日 ')+p.post+' · '+L('Buffer (business days) ','预留工作日 ')+p.pad+'</p>'+
-  button5(L('Edit school posting and buffer','调整学校入账时间和预留天数'),'openPaymentDetails("lpost")',true)+
-  flag('cmu-verified-'+index,L(
-   'I checked the method, limits and processing time in Flywire and confirmed the school posting and buffer estimates above.',
-   '我已在 Flywire 核对付款方式、限额和处理时间，并确认上面的学校入账时间和预留天数。'),Boolean(check&&check.post===p.post&&check.pad===p.pad))+
-  (cmuOptionExpiry73(quote,option)===null?flag('cmu-recheck-'+index,L(
-   'I rechecked the checkout. Flywire shows no expiry and I will recheck the total before paying.',
-   '我已重新核对官网。Flywire 未显示有效期，付款前我会再次核价。'),check?.unknownExpiry):'')+
-  button5(L('Save verification','保存核验信息'),'verifyCMUTiming73('+index+')')+
-  '<p id="cmu-timing-error-'+index+'" role="alert"></p></details>'
-}
-
-function renderCMUComparison73(p,out){
- const L=label72,quote=s.cmuCheckout73,now=Date.now()
+function renderCMUComparison73(p){
+ const quote=s.cmuCheckout73,now=Date.now()
  const all=Array.isArray(quote?.options)?quote.options.flatMap((option,index)=>option?[cmuPortalCandidate73(s,quote,option,index,p,now)]:[]):[]
  const ok=all.filter(route=>!route.reason).sort((a,b)=>(s.fast?a.soon.localeCompare(b.soon):0)||a.cost-b.cost)
  const best=ok[0],v=ok.find(route=>s.pick==='cmu:'+route.optionIndex)||best
  snapshot={p:v?.pp||p,all,ok,best,v}
 
- const heading='<h2 id="cmu-plan-summary" tabindex="-1">'+L('CMU Flywire checkout quotes','CMU Flywire 官网报价')+'</h2>'
- const portalButton=button5(L('Get or import official quotes','查询或导入官网报价'),'go("portals")',true)
- const controls=ok.length>1?flag('cmu-sort',L('Sort by earliest school credit','按最早入账排序'),s.fast):''
- const status=quote?'<p class="data-facts">'+link(cmuPortal72,L('CMU Flywire checkout','CMU Flywire 缴费入口'))+' · '+L('Observed ','报价时间 ')+cmuTime73(quote.observed)+' · '+L('School receives USD ','学校应收 USD ')+money(quote.net)+'</p>':
-  '<p>'+L('Import the exact remaining tuition amount from Flywire to compare payment methods.','请从 Flywire 导入与剩余学费金额一致的官网报价。')+'</p>'
- const cards=[...ok,...all.filter(route=>route.reason)].map(route=>{
-  const index=route.optionIndex,option=quote.options[index],until=route.portalQuote.until
-  const expiry=until===null?L('Expiry undisclosed. Recheck the checkout before paying.','有效期未披露，付款前请在官网重新核价。'):
-   L('Quote valid until ','报价有效期至 ')+cmuTime73(until)
-  const fee=route.fees===null?L('Undisclosed','未披露'):'¥'+money(route.fees)
-  const timing=route.rows?'<p>'+L('Pay by ','最晚付款日期 ')+route.start+' · '+L('Estimated school credit ','预计学校入账 ')+route.rows[0].credit+'</p>':''
-  const reason=route.reason?'<p class="warn">'+L(...cmuPlanStatus73[route.reason])+'</p>':''
-  const verify=['amount','expiry'].includes(route.reason)?'':cmuTimingForm73(option,index,quote,p,route.reason==='timing'&&all.length===1)
-  const selectPlan=route.reason?'':route===v?'<p>'+L('Selected single payment','已选单笔付款方案')+'</p>':
-   '<button type="button" data-route="cmu:'+index+'">'+L('Use this single payment','选择此单笔付款方案')+'</button>'
-  return '<article'+(route===v?' class="active"':'')+'><h3>'+esc(cmuOptionLabel73(option))+'</h3>'+
-   '<p><strong>¥'+money(route.cost)+'</strong> · '+L('Included fee ','其中手续费 ')+fee+'</p>'+
-   '<p class="data-facts">'+expiry+'</p>'+timing+reason+verify+selectPlan+'</article>'
- }).join('')
- const plan=v?disclosure('cmu-schedule',L('Transfer schedule','汇款日程'),
-  table5([L('Pay by','最晚付款日期'),L('Total CNY','人民币总支出'),L('Net USD','学校应收 USD'),L('Estimated arrival','预计到账日'),L('Estimated school credit','预计学校入账日')],
-   v.rows.map(row=>[row.date,money(row.pay),money(row.net),row.arrive,row.credit]))):''
- out.innerHTML='<section id="cmu-routes" data-verbatim>'+heading+status+portalButton+controls+cards+plan+'</section>'
- if($('cmu-sort'))$('cmu-sort').onchange=event=>{s.fast=event.target.checked;s.pick='';render()}
- out.querySelectorAll('[data-route]').forEach(button=>button.onclick=()=>{
-  s.pick=button.dataset.route
-  s.checks=[]
-  render()
- })
-}
-
-function localizeCMUComparison73(){
- const section=$('cmu-routes')
- if(!section)return
- const inputs=[...section.querySelectorAll('input[id]')].map(({id,value,checked})=>({id,value,checked}))
- const details=[...section.querySelectorAll('details')].map(element=>[element.querySelector('input')?.id,element.open])
- const scheduleOpen=$('cmu-schedule')?.open
- render()
- for(const {id,value,checked} of inputs){
-  const field=$(id)
-  if(field){field.value=value;field.checked=checked}
- }
- for(const [id,open] of details)if(id&&$(id))$(id).closest('details').open=open
- if($('cmu-schedule'))$('cmu-schedule').open=Boolean(scheduleOpen)
 }
 
 function copiedTotals73(text){

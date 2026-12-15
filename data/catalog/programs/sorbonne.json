@@ -1,0 +1,11 @@
+[
+  {"id":"sorbonne-d967d7ae2a","name":"Paris Physics Master","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english","aliases":["物理学"]},
+  {"id":"sorbonne-2d326c124f","name":"Master in Computational Mechanics","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english"},
+  {"id":"sorbonne-7c4e747dcc","name":"‘From Fundamental Molecular Biosciences to Biotherapies’","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english"},
+  {"id":"sorbonne-667b1a15b0","name":"EIT-Digital Master School: Cloud and Network Infrastructure (CNI)","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english"},
+  {"id":"sorbonne-48d478f620","name":"Master of Computer Science: Digital International Program (DIGIT)","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english","aliases":["计算机科学"]},
+  {"id":"sorbonne-bd4e6590cf","name":"Master of Computer Science: Bioinformatics and Modeling (BIMM)","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english","aliases":["计算机科学"]},
+  {"id":"sorbonne-45e52f496d","name":"Master of Computer Science - Quantum Information (IQ)","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english","aliases":["计算机科学"]},
+  {"id":"sorbonne-ab90a9e4c5","name":"Master's Degree in Waves and Devices for Advanced Wireless Communication Systems (WaveWiCom)","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english"},
+  {"id":"sorbonne-d8756b593b","name":"Master’s in High Performance Computing (HPC)","level":"master","url":"https://www.sorbonne-universite.fr/en/programs-english","aliases":["计算机"]}
+]
